@@ -24,23 +24,22 @@ V.distribution = { name: 'Distribution',
 
 V.clt = { name: 'Central limit theorem',
   kernel: 'Pick thirty ratings at random and average them. That average is one dot. Repeat the process many times, and the dots form a bell curve. The bell curve appears for almost any starting shape, because a random group of ratings is usually a mix of high and low.',
-  key: 'Each dot is the average rating of one group of people. Dots on the left are low averages, and dots on the right are high averages. A dot’s color shows the first rating in its group: teal for low, pink for high. The movie and its ratings are made up.',
-  beats: [['With one rating per dot, there are two groups: people who hated the movie and people who loved it.', 0], ['With two ratings per dot, a third group appears in the middle. The middle dots are pairs where one person hated the movie and the other loved it.', 1], ['With thirty ratings per dot, almost every average includes both low and high ratings. The averages gather into one hill.', 5]],
+  key: 'Each dot is the average rating of one group of people. Dots on the left are low averages, and dots on the right are high averages. A dot’s color shows the first rating in its group: teal for low, pink for high. The movies and their ratings are made up.',
+  beats: [['With one rating per dot, there are two groups: people who hated the movie and people who loved it.', ['Loved or hated', 0]], ['With two ratings per dot, a third group appears in the middle. The middle dots are pairs where one person hated the movie and the other loved it.', ['Loved or hated', 1]], ['With thirty ratings per dot, almost every average includes both low and high ratings. The averages gather into one hill.', ['Loved or hated', 5]]],
   doors: [['How far off can an average be?', 'interval'], ['What if you add steps instead of averaging?', 'walk'], ['What shapes can measurements make?', 'distribution']],
   math: 'For independent draws with mean μ and finite variance σ², √n(X̄ − μ) converges in distribution to Normal(0, σ²). The spread shrinks as σ/√n, so four times the data halves it. Finite variance matters: averages of Cauchy draws never settle.',
   start() {
-    const B = 24, M = 30, L = [1, 2, 3, 5, 10, 30], shape = arr(B, (i) => (i < 5 ? 1 : i > 18 ? 0.8 : 0.06)), d = arr(N * M, U); let n = 1, cdf, drawn = false, pair = null, began = 0;
+    const B = 24, M = 30, L = [1, 2, 3, 5, 10, 30], d = arr(N * M, U), SETS = [['Loved or hated', arr(B, (i) => (i < 5 ? 1 : i > 18 ? 0.8 : 0.06))], ['Loved', arr(B, (i) => 0.02 + (i / (B - 1)) ** 4)], ['Varied', arr(B, () => 1)]]; let n = 1, set = 0, shape = SETS[0][1], cdf, pair = null, began = 0;
     const prep = () => { let s = 0; const t = shape.reduce((a, b) => a + b, 0); cdf = shape.map((v) => (s += v / t)); };
     const inv = (q) => { let i = 0; while (i < B - 1 && cdf[i] < q) i++; const lo = i ? cdf[i - 1] : 0; return (i + clamp((q - lo) / (cdf[i] - lo || 1))) / B; }; prep();
+    /* Choosing a movie starts again at one rating per dot, so its ratings are seen before they are averaged. */
+    const choose = (k) => { set = k; shape = SETS[k][1]; prep(); b.forEach((e, i) => e.setAttribute('aria-pressed', i === k)); };
+    const b = SETS.map(([t], k) => btn(t, () => { choose(k); n = 1; r.quiet(0); mark(null); cur.draw(); }, k === 0));
     const r = slider((k) => `Ratings in each average: ${L[k]}`, 0, 5, 1, 0, (k) => { n = L[k]; cur.draw(); });
-    let down = false, last = null;
-    const pen = (e) => { const b = cv.getBoundingClientRect(), x = clamp((e.clientX - b.left - pad) / (W - 2 * pad), 0, 0.999), y = clamp((H - 26 - (e.clientY - b.top)) / (H - 60)), i = Math.floor(x * B), from = last ?? i;
-      for (let j = Math.min(from, i); j <= Math.max(from, i); j++) shape[j] = Math.max(0.004, y); last = i; drawn = true; prep(); n = 1; r.quiet(0); mark(null); cur.draw(); };
-    cv.style.touchAction = 'none'; cv.onpointerdown = (e) => { if (guiding) return; down = true; last = null; cv.setPointerCapture(e.pointerId); pen(e); }; cv.onpointermove = (e) => down && pen(e); cv.onpointerup = cv.onpointercancel = () => { down = false; };
     /* Shows what one dot of the next picture is: two people's dots leave the pile and become one dot at their average. */
-    V.clt.pair = (m) => { pair = m; began = performance.now(); };
+    V.clt.pair = (m) => { choose(0); pair = m; began = performance.now(); };
     const text = note;
-    const scale = () => { line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); text('0', px(0), H - 8, 0.7); text('100', px(1), H - 8, 0.7); if (drawn) return; const G = { 1: [['hated it', 0.1], ['loved it', 0.9]], 2: [['both hated it', 0.1], ['one of each', 0.5], ['both loved it', 0.9]], 5: ['none', '1', '2', '3', '4', 'all 5'].map((t, i) => [t, 0.1 + 0.16 * i]) }[n]; if (G && !pair) for (const [t, x] of G) text(t, px(x), 18, 0.85); };
+    const scale = () => { line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); text('0', px(0), H - 8, 0.7); text('100', px(1), H - 8, 0.7); if (set && n > 1) return; const G = { 1: [['hated it', 0.1], ['loved it', 0.9]], 2: [['both hated it', 0.1], ['one of each', 0.5], ['both loved it', 0.9]], 5: ['none', '1', '2', '3', '4', 'all 5'].map((t, i) => [t, 0.1 + 0.16 * i]) }[n]; if (G && !pair) for (const [t, x] of G) text(t, px(x), 18, 0.85); };
     const near = (t) => { let b = 0; for (let i = 1; i < N; i++) if (Math.abs(inv(d[i * M]) - t) < Math.abs(inv(d[b * M]) - t)) b = i; return b; };
     const PAIRS = { mixed: [[0.08, 0.92]], same: [[0.03, 0.17], [0.83, 0.97]] };
     const merge = () => {
@@ -49,7 +48,7 @@ V.clt = { name: 'Central limit theorem',
       for (const q of PAIRS[pair]) {
         const at = q.map((v) => { const i = near(v); return { v: Math.round(inv(d[i * M]) * 100), x: TX[i], y: TY[i] }; }), avg = (at[0].v + at[1].v) / 2, X1 = px(avg / 100);
         const ball = (x, y, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); };
-        for (const [i, a] of at.entries()) { const x = a.x + (X1 - a.x) * e, y = Math.min(base, a.y) * (1 - e) + base * e, side = pair === 'same' ? (i ? 9 : -9) * (1 - e) : 0; if (k < 1) text(String(a.v), x + side, y - r - 7, clamp(t * 3) * (1 - clamp((k - 0.6) / 0.3))); ball(x, y, k < 1 ? (a.v < 50 ? '#7fe3d8' : '#ff7d9c') : '#fff'); }
+        for (const [i, a] of at.entries()) { const x = a.x + (X1 - a.x) * e, y = Math.min(base, a.y) * (1 - e) + base * e, side = pair === 'same' ? (i ? 9 : -9) * (1 - e) : 0; if (k < 1) text(String(a.v), x + side, y - r - 7, clamp(t * 3) * (1 - clamp((k - 0.6) / 0.3))); ball(x, y, k < 1 ? (a.v < 50 ? '#5cded6' : '#f8648f') : '#fff'); }
         if (k === 1) { const f = clamp((t - 2.4) * 3); text('average', X1, base - r - 25, f); text(String(avg), X1, base - r - 7, f); }
       }
       V.clt.merged = k === 1;
@@ -58,7 +57,7 @@ V.clt = { name: 'Central limit theorem',
       const first = arr(N, (i) => inv(d[i * M])), v = arr(N, (i) => { let s = 0; for (let k = 0; k < n; k++) s += inv(d[i * M + k]); return s / n; }), h = stack(v, (i) => ramp(first[i]));
       const p = shape.map((_, i) => cdf[i] - (i ? cdf[i - 1] : 0)), m = p.reduce((s, q, i) => s + (q * (i + 0.5)) / B, 0), sd = Math.sqrt(p.reduce((s, q, i) => s + q * ((i + 0.5) / B - m) ** 2, 0) + 1 / (12 * B * B));
       over = pair ? () => { scale(); merge(); } : n > 3 ? () => { scale(); if (n > 5 || !guiding) curve(bell(m, sd / Math.sqrt(n)), h); } : scale; if (!guiding) $('dot').textContent = n === 1 ? 'One dot is one person’s rating' : `One dot is the average of ${n} ratings`; const a = mean(v); V.clt.test = { sd: Math.sqrt(mean(v.map((x) => (x - a) ** 2))), want: sd / Math.sqrt(n) };
-      say(n > 3 ? 'The white line is the bell curve that the theorem predicts.' : '');
+      say(n > 3 ? 'The white line is the bell curve that the theorem predicts.' : n === 1 ? 'Each dot is one person’s rating. Move the slider to average more ratings.' : '');
     };
   } };
 

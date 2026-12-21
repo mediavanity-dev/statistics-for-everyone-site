@@ -18,7 +18,7 @@ function playMeasure(finish) {
     if (guess == null) return; const q = dotSize() * Math.max(1.9, zoom), x = px(where(guess, r)); let y = H - 32;
     const hit = () => { for (let i = 0; i < TRIES; i++) if (Math.hypot(X[i] - x, Math.min(Y[i], H - 26 - q) - y) < q * 2.1) return true; return false; };
     for (let k = 0; k < 40 && hit(); k++) y -= q / 2;
-    g.fillStyle = '#17101f'; g.beginPath(); g.arc(x, y, q * 1.45, 0, 6.3); g.fill(); g.strokeStyle = '#ff7d9c'; g.lineWidth = Math.max(1.5, q * 0.35); g.beginPath(); g.arc(x, y, q * 0.95, 0, 6.3); g.stroke();
+    g.fillStyle = '#17101f'; g.beginPath(); g.arc(x, y, q * 1.45, 0, 6.3); g.fill(); g.strokeStyle = '#f8648f'; g.lineWidth = Math.max(1.5, q * 0.35); g.beginPath(); g.arc(x, y, q * 0.95, 0, 6.3); g.stroke();
   };
   const place = () => tries.forEach((t, i) => { // tries at nearly the same time rest on each other, so five always look like five
     const d = dotSize() * 2.6 * 2; TX[i] = px(where(t, r)); TY[i] = H - 32; TC.set(ROSE, i * 3);

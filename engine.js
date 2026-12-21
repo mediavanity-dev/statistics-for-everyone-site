@@ -10,8 +10,13 @@ const arr = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 
 const X = new Float32Array(N), Y = new Float32Array(N), TX = new Float32Array(N), TY = new Float32Array(N), C = new Float32Array(N * 3), TC = new Float32Array(N * 3), speed = arr(N, () => 0.05 + 0.09 * U());
-const TEAL = [86, 205, 198], CREAM = [250, 233, 200], ROSE = [245, 112, 143], VIOLET = [172, 140, 240];
+/* Teal is brighter than pink, so the two stay apart for color-blind readers and in gray. scripts/colors.mjs checks every pair. */
+const TEAL = [92, 222, 214], CREAM = [255, 240, 207], ROSE = [242, 88, 134], VIOLET = [150, 120, 232], DARK = [34, 25, 44];
 const mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), ramp = (t) => ((t = clamp(t)) < 0.5 ? mix(TEAL, CREAM, t * 2) : mix(CREAM, ROSE, t * 2 - 1));
+/* For amounts, from few to many: every step is brighter than the one before. */
+const HEAT = [DARK, [92, 62, 148], [226, 82, 140], [255, 196, 186]], heat = (t) => { t = clamp(t) * 3; const i = Math.min(2, Math.floor(t)); return mix(HEAT[i], HEAT[i + 1], t - i); };
+/* Small white dots with a dark edge, so they show on bright and dark spots. */
+const pins = (p, r, a) => { for (const q of p) { const x = px(q[0]), y = py(q[1]); g.globalAlpha = a; g.fillStyle = '#17101f'; g.beginPath(); g.arc(x, y, r + 1.1, 0, 6.3); g.fill(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); } };
 
 let W = 0, H = 0, pad = 0;
 let over = () => {}; // lines drawn on top of the dots
@@ -73,6 +78,6 @@ function tick() {
     g.globalAlpha = 0.5 * A[i]; g.beginPath(); g.arc(x, y, R * big, 0, 6.3); g.fill();
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  for (let i = 0; i < Math.min(mine, shown); i++) { const y = Math.min(Y[i], H - 26 - R * 1.9); g.fillStyle = '#17101f'; g.beginPath(); g.arc(X[i], y, R * 2.7, 0, 6.3); g.fill(); g.fillStyle = '#ff7d9c'; g.beginPath(); g.arc(X[i], y, R * 1.9, 0, 6.3); g.fill(); }
+  for (let i = 0; i < Math.min(mine, shown); i++) { const y = Math.min(Y[i], H - 26 - R * 1.9); g.fillStyle = '#17101f'; g.beginPath(); g.arc(X[i], y, R * 2.7, 0, 6.3); g.fill(); g.fillStyle = '#f8648f'; g.beginPath(); g.arc(X[i], y, R * 1.9, 0, 6.3); g.fill(); }
   over(); requestAnimationFrame(tick);
 }

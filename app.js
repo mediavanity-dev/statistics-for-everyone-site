@@ -1,38 +1,55 @@
 // The map, the search and moving between concepts.
-// Five questions, shallow to deep. A key of V works now; any other name is planned.
+// Six questions, shallow to deep. Every id is a page in V.
 const MAP = [
-  ['What could happen?', 'Probability and distributions', ['distribution', 'Law of large numbers', 'clt', 'Conditional probability', 'Poisson process', 'Heavy tails', 'Extreme value theory', 'Copulas', 'Large deviations']],
-  ['How sure can I be?', 'Estimation and testing', ['Standard error', 'interval', 'P-value', 'Statistical power', 'Bootstrap', 'Multiple comparisons', 'shrink', 'False discovery rate', 'Empirical processes']],
-  ['What goes together?', 'Regression and many variables', ['correlation', 'Linear regression', 'simpson', 'Regression to the mean', 'Logistic regression', 'pca', 'Causal graphs', 'Splines and smoothing', 'Random matrices']],
-  ['What should I believe?', 'Bayesian statistics', ['Bayes’ theorem', 'bayes', 'Conjugate priors', 'Hierarchical models', 'mcmc', 'Hamiltonian Monte Carlo', 'Variational inference', 'Gaussian processes', 'Dirichlet processes']],
-  ['What happens next?', 'Time and random processes', ['walk', 'ou', 'Markov chains', 'Autocorrelation', 'Survival curves', 'Hidden Markov models', 'Kalman filter', 'Martingales', 'Stochastic calculus']],
+  ['What could happen?', 'Probability and distributions', ['distribution', 'lln', 'clt', 'cond', 'poisson', 'heavy', 'evt', 'copula', 'ld']],
+  ['How sure can I be?', 'Estimation and testing', ['se', 'interval', 'pvalue', 'power', 'boot', 'multi', 'shrink', 'fdr', 'empirical']],
+  ['What goes together?', 'Regression and many variables', ['correlation', 'linreg', 'simpson', 'rtm', 'logit', 'pca', 'dag', 'spline', 'rmt']],
+  ['What should I believe?', 'Bayesian statistics', ['bayesthm', 'bayes', 'conj', 'hier', 'mcmc', 'hmc', 'vi', 'gp', 'dp']],
+  ['What happens next?', 'Time and random processes', ['walk', 'markov', 'survival', 'acf', 'ou', 'hmm', 'kalman', 'mart', 'sde']],
+  ['Where does it happen?', 'Spatial statistics', ['points', 'density', 'moran', 'maup', 'vario', 'krige', 'ripley', 'spreg', 'gwr', 'cox']],
 ];
 // Extra words people might type.
-const WORDS = { distribution: 'normal gaussian bell curve histogram skew density bimodal shape student t', clt: 'clt averages sample mean sampling distribution bell curve', interval: 'margin of error ci coverage estimate polling', shrink: 'james stein paradox ridge regularization estimator', correlation: 'pearson scatter relationship association covariance', simpson: 'simpsons confounding confounder lurking aggregation groups', pca: 'pca eigenvector dimension reduction variance factor', bayes: 'prior posterior coin beta belief probability update', mcmc: 'mcmc metropolis hastings sampler gibbs', walk: 'brownian motion diffusion wiener', ou: 'ornstein uhlenbeck ar1 autoregressive stationary time series',
-  'P-value': 'p value significance hypothesis test null', 'Standard error': 'se', 'Linear regression': 'least squares ols line of best fit', 'Statistical power': 'sample size', Bootstrap: 'resampling', 'Regression to the mean': 'galton', 'Causal graphs': 'causation dag', 'Survival curves': 'kaplan meier hazard' };
-// Where to send someone who asks for a concept that isn't drawn yet.
-const NEAR = { 'Law of large numbers': 'clt', 'Conditional probability': 'bayes', 'Poisson process': 'distribution', 'Heavy tails': 'distribution', 'Extreme value theory': 'distribution', Copulas: 'correlation', 'Large deviations': 'clt', 'Standard error': 'clt', 'P-value': 'interval', 'Statistical power': 'interval', Bootstrap: 'interval', 'Multiple comparisons': 'interval', 'False discovery rate': 'interval', 'Empirical processes': 'clt', 'Linear regression': 'correlation', 'Regression to the mean': 'shrink', 'Logistic regression': 'correlation', 'Causal graphs': 'simpson', 'Splines and smoothing': 'correlation', 'Random matrices': 'pca', 'Bayes’ theorem': 'bayes', 'Conjugate priors': 'bayes', 'Hierarchical models': 'shrink', 'Hamiltonian Monte Carlo': 'mcmc', 'Variational inference': 'mcmc', 'Gaussian processes': 'bayes', 'Dirichlet processes': 'bayes', 'Markov chains': 'mcmc', Autocorrelation: 'ou', 'Survival curves': 'distribution', 'Hidden Markov models': 'mcmc', 'Kalman filter': 'bayes', Martingales: 'walk', 'Stochastic calculus': 'walk' };
+const WORDS = {
+  distribution: 'normal gaussian bell curve histogram skew density bimodal shape student t mean spread', lln: 'lln average gambler fallacy converge long run', clt: 'clt averages sample mean sampling distribution bell curve', cond: 'given probability independent dependence', poisson: 'counts rate events arrivals waiting exponential', heavy: 'fat tail pareto power law black swan cauchy outliers', evt: 'evt gumbel frechet weibull gev maximum record flood 100 year return', copula: 'sklar dependence joint tail', ld: 'cramer chernoff rate function rare events',
+  se: 'se standard deviation sample size precision', interval: 'margin of error ci coverage estimate polling', pvalue: 'p value significance significant hypothesis test testing null', power: 'sample size type ii error beta study', boot: 'resampling resample efron bootstrapping', multi: 'comparisons testing bonferroni p hacking forking family wise', shrink: 'james stein paradox ridge regularization estimator', fdr: 'fdr benjamini hochberg q value discoveries', empirical: 'ecdf cdf glivenko cantelli donsker kolmogorov smirnov dkw brownian bridge',
+  correlation: 'pearson scatter relationship association covariance r', linreg: 'least squares ols line of best fit slope regression trend', simpson: 'simpsons confounding confounder lurking aggregation groups', rtm: 'galton regress luck', logit: 'logit classification binary odds sigmoid', pca: 'pca eigenvector dimension reduction variance factor', dag: 'causation causality cause dag confounder confounding pearl collider', spline: 'smoothing smooth bias variance overfitting loess', rmt: 'eigenvalues wigner semicircle marchenko pastur matrix',
+  bayesthm: 'bayes rule base rate false positive medical test', bayes: 'prior posterior coin beta belief probability update', conj: 'prior beta binomial conjugacy pseudocount', hier: 'multilevel mixed random effects partial pooling', mcmc: 'mcmc metropolis hastings sampler gibbs', hmc: 'hmc nuts no u turn stan gradient sampler', vi: 'vi elbo kl divergence approximate mean field', gp: 'gp gaussian process kernel nonparametric curves', dp: 'dp chinese restaurant nonparametric clustering clusters mixture',
+  walk: 'brownian motion diffusion wiener', markov: 'transition matrix stationary chain states', survival: 'kaplan meier hazard censoring lifetime cox time to event', acf: 'acf time series lag forecast arima ar', ou: 'ornstein uhlenbeck ar1 autoregressive stationary time series mean reversion', hmm: 'hmm viterbi baum welch forward backward', kalman: 'state space tracking gps filtering', mart: 'fair game betting gambling optional stopping doob', sde: 'ito brownian differential equation sde quadratic variation',
+  points: 'spatial point pattern poisson csr nearest neighbor clark evans clustering trees', density: 'kde kernel density heat map heatmap hot spot hotspot bandwidth', moran: 'morans i spatial autocorrelation geary tobler neighbors', maup: 'maup gerrymandering districts ecological fallacy zoning areal', vario: 'semivariogram geostatistics range sill nugget', krige: 'kriging geostatistics interpolation gaussian process prediction map', ripley: 'ripleys k l function clustering point pattern', spreg: 'sar car spatial lag error autoregressive', gwr: 'gwr local regression varying coefficients', cox: 'lgcp cox process intensity inhomogeneous point process',
+};
 
+// Where a broad word should lead first.
+const FIRST = { regression: 'linreg', bayesian: 'bayesthm', bayes: 'bayesthm', spatial: 'points', probability: 'distribution' };
 const norm = (s) => s.toLowerCase().replace(/[’'‘]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const SKIP = new Set('a an the of is are what how do does i in to and for my why explain show me mean'.split(' '));
-const LIST = MAP.flatMap(([q, , l]) => l.map((k) => { const name = V[k]?.name || k; return { id: V[k] ? k : null, name, near: NEAR[k], q, full: norm(name), words: norm(`${name} ${WORDS[k] || ''}`).split(' ') }; }));
+const LIST = MAP.flatMap(([q, , l]) => l.map((k) => { const name = V[k].name; return { id: k, name, q, full: norm(name), words: norm(`${name} ${WORDS[k] || ''}`).split(' ') }; }));
 function find(s) {
   const n = norm(s), w = n.split(' ').filter((x) => x && !SKIP.has(x)); if (!w.length) return [];
-  return LIST.map((e) => { let c = e.full === w.join(' ') || e.full === n ? 9 : e.full.startsWith(n) ? 5 : 0; for (const x of w) c += e.words.includes(x) ? 3 : x.length > 2 && e.words.some((y) => y.startsWith(x)) ? 2 : 0; return { e, c: c && c + (e.id ? 0.5 : 0) }; })
+  return LIST.map((e) => { let c = e.full === w.join(' ') || e.full === n ? 9 : e.full.startsWith(n) ? 5 : 0; for (const x of w) c += e.words.includes(x) ? 3 : x.length > 2 && e.words.some((y) => y.startsWith(x)) ? 2 : 0; if (c && FIRST[w.join(' ')] === e.id) c += 9; return { e, c }; })
     .filter((o) => o.c >= 2).sort((a, b) => b.c - a.c).slice(0, 5).map((o) => o.e);
 }
 
 const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
 const act = (a) => [a].flat().forEach((v) => { if (typeof v === 'number') { $('s').value = v; $('s').oninput(); } else [...$('ctl').querySelectorAll('button')].find((b) => b.textContent === v).click(); });
 const done = new Set(); // concepts already discovered open fully the next time
+// Guided walks through the steps; Reference opens every page finished, with the full text and the math showing.
+let ref = false; try { ref = localStorage.getItem('mode') === 'reference'; } catch {}
+function mode(r) {
+  ref = r; try { localStorage.setItem('mode', r ? 'reference' : 'guided'); } catch {}
+  document.body.classList.toggle('ref', r); $('guided').setAttribute('aria-pressed', !r); $('reference').setAttribute('aria-pressed', r); $('modeNote').textContent = r ? 'Every page opens with the full explanation and the math.' : 'Every page starts with a picture and a few short steps.';
+  const d = [...$('rest').querySelectorAll('details')]; r ? $('rest').prepend(...d) : $('rest').append(...d); $('rest').append($('turn')); $('turn').hidden = !r;
+}
+$('guided').onclick = () => { mode(false); if (cur) go(cur.id, false); }; $('reference').onclick = () => { mode(true); if (cur) go(cur.id, false); };
+const ORDER = MAP.flatMap((c) => c[2]);
 function go(id, push = true) {
   const v = V[id]; cur = null; live = null; over = () => {}; shown = N; blind = hold = false; own.fill(0); zoomT = null; mine = 0;
   cv.onpointerdown = cv.onpointermove = cv.onpointerup = cv.onpointercancel = null; cv.style.touchAction = 'pan-y';
   $('ctl').replaceChildren(); say(''); $('kernel').textContent = v.kernel; $('key').textContent = v.key; $('math').textContent = v.math; cv.setAttribute('aria-label', v.key);
-  document.querySelectorAll('details').forEach((d) => { d.open = false; });
+  document.querySelectorAll('details').forEach((d) => { d.open = ref; });
   $('beats').replaceChildren(...v.beats.map(([text, a]) => { const b = el('button', text); b.setAttribute('aria-pressed', false); b.onclick = () => { blind = hold = false; act(a); mark(b); toTop(); }; return b; }));
   $('doors').replaceChildren(...v.doors.map(([text, d]) => { const b = el('button'); b.append(el('span', text), el('b', V[d].name)); b.onclick = () => go(d); return b; }));
-  v.id = id; v.draw = v.start(); cur = v; step(done.has(id) ? STEPS[id].steps.length - 1 : 0);
+  v.id = id; v.draw = v.start(); cur = v; { const at = ORDER.indexOf(id); $('turn').replaceChildren(...[[at - 1, 'Previous'], [at + 1, 'Next']].filter(([k]) => ORDER[k]).map(([k, t]) => { const b = el('button'); b.append(el('span', t), el('b', V[ORDER[k]].name)); b.onclick = () => go(ORDER[k]); return b; })); }
+  step(ref || done.has(id) ? STEPS[id].steps.length - 1 : 0);
   if (push) { if (location.hash !== `#${id}`) location.hash = id; toTop(); $('panel').scrollTop = 0; }
 }
 const toTop = () => { if (innerWidth < 900) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); };
@@ -43,24 +60,23 @@ function step(n, focus) {
   $('panel').className = s.play ? 'play' : '';
   $('dot').textContent = s.dot || STEPS[cur.id].dot; // before drawing, because a picture may replace it
   guiding = !last; shown = s.show || N; blind = !!s.blind; hold = !!s.hold; cur.pair?.(s.pair || null); cur.view?.(s.view || null); if (s.do != null) act(s.do); cur.draw(); mark(null);
-  if (last && cur.id === 'clt') cv.style.touchAction = 'none';
   $('t').textContent = cur.name; $('t').className = last ? 'named' : 'quiet'; // the name is heard by screen readers, but seen only at the end
   $('say').textContent = s.say; $('ask').textContent = s.ask || ''; $('ask').hidden = !s.ask; $('hint').textContent = s.hint || ''; $('hint').hidden = !s.hint; $('hint').className = last && cur.id === 'distribution' ? 'two' : '';
   $('steps').replaceChildren(...(last ? [] : [s.next].map((text) => { const b = el('button', text); b.onclick = () => { step(n + 1, true); toTop(); }; return b; })));
   $('dots').replaceChildren(...all.map((_, i) => { const b = el('button'); b.setAttribute('aria-label', `Step ${i + 1} of ${all.length}`); if (i === n) b.setAttribute('aria-current', 'step'); b.onclick = () => step(i); return b; }));
-  $('open').hidden = $('rest').hidden = !last; $('tell').textContent = last ? 'Start over' : 'Just tell me'; $('tell').onclick = () => step(last ? 0 : all.length - 1);
+  $('open').hidden = $('rest').hidden = !last; $('tell').textContent = last ? (ref ? 'Show me step by step' : 'Start over') : ref ? 'Skip the steps' : 'Just tell me'; $('dots').hidden = ref && last; $('tell').onclick = () => step(last ? 0 : all.length - 1);
   if (s.play) { $('dots').replaceChildren(); playMeasure(() => step(n + 1, true)); }
   if (focus) ($('steps').querySelector('button') || $('s') || $('tell')).focus({ preventScroll: true });
 }
 // The truth stays hidden only until someone changes a control.
 $('open').addEventListener('pointerdown', () => { if (blind) { blind = false; cur.draw(); } });
 
-$('cols').append(...MAP.map(([q, branch, l]) => { const s = el('section'), ul = el('ul'); for (const k of l) { const li = el('li', V[k] ? '' : k); if (V[k]) { li.className = 'on'; const b = el('button', V[k].name); b.onclick = () => { map(false); go(k); }; li.append(b); } ul.append(li); } s.append(el('h3', q), el('p', branch), ul); return s; }));
+$('cols').append(...MAP.map(([q, branch, l]) => { const s = el('section'), ul = el('ul'); for (const k of l) { const li = el('li'), b = el('button', V[k].name); b.onclick = () => { map(false); go(k); }; li.append(b); ul.append(li); } s.append(el('h3', q), el('p', branch), ul); return s; }));
 const map = (open) => { $('map').hidden = !open; document.body.style.overflow = open ? 'hidden' : ''; $(open ? 'closeMap' : 'openMap').focus(); };
 $('openMap').onclick = () => map(true); $('closeMap').onclick = () => map(false);
 
-const pick = (e) => { $('q').value = ''; $('hits').hidden = true; $('q').blur(); go(e.id || e.near); };
-$('q').oninput = () => { const r = find($('q').value); $('hits').hidden = !norm($('q').value); $('hits').replaceChildren(...(r.length ? r.map((e) => { const b = el('button', e.name); b.append(el('small', e.id ? e.q : `Not ready yet. Opens the closest page: ${V[e.near].name}`)); b.onclick = () => pick(e); return b; }) : [el('p', 'Nothing matches yet. Try another word, or open the map.')])); };
+const pick = (e) => { $('q').value = ''; $('hits').hidden = true; $('q').blur(); go(e.id); };
+$('q').oninput = () => { const r = find($('q').value); $('hits').hidden = !norm($('q').value); $('hits').replaceChildren(...(r.length ? r.map((e) => { const b = el('button', e.name); b.append(el('small', e.q)); b.onclick = () => pick(e); return b; }) : [el('p', 'Nothing matches. Try another word, or open the map.')])); };
 $('q').onkeydown = (e) => { if (e.key === 'Enter') { const r = find($('q').value); if (r[0]) pick(r[0]); } if (e.key === 'ArrowDown') { e.preventDefault(); $('hits').querySelector('button')?.focus(); } };
 $('hits').onkeydown = (e) => { const a = document.activeElement, n = e.key === 'ArrowDown' ? a.nextElementSibling : e.key === 'ArrowUp' ? a.previousElementSibling || $('q') : null; if (n) { e.preventDefault(); n.focus(); } };
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('map').hidden) map(false); $('hits').hidden = true; } });
@@ -68,5 +84,5 @@ addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) $('hits
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (V[h] && V[h] !== cur) go(h, false); });
 
 size(); for (let i = 0; i < N; i++) { X[i] = U() * W; Y[i] = U() * H; C.set(CREAM, i * 3); }
-go(V[location.hash.slice(1)] ? location.hash.slice(1) : 'distribution', false);
+mode(ref); go(V[location.hash.slice(1)] ? location.hash.slice(1) : 'distribution', false);
 const watch = new ResizeObserver(size); watch.observe($('stage')); requestAnimationFrame(tick);
