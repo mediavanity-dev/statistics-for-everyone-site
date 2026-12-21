@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Statistics for Everyone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Statistics for visual thinkers. The same 1,400 dots draw every idea, from the bell curve to Markov chain Monte Carlo. Free, with no ads and no tracking."><link rel="canonical" href="https://statisticsforeveryone.com/"><meta name="theme-color" content="#17101f"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><meta property="og:type" content="website"><meta property="og:url" content="https://statisticsforeveryone.com/"><meta property="og:title" content="Statistics for Everyone"><meta property="og:description" content="Statistics for visual thinkers. The same 1,400 dots draw every idea, from the bell curve to Markov chain Monte Carlo. Free, with no ads and no tracking."><meta property="og:image" content="https://statisticsforeveryone.com/icon-512.png"><style>@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-500.woff2) format("woff2")}@font-face{font-family:"Cormorant Garamond";font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-600.woff2) format("woff2")}@font-face{font-family:"Figtree";font-weight:400;font-display:swap;src:url(fonts/figtree-400.woff2) format("woff2")}@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(fonts/figtree-500.woff2) format("woff2")}@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(fonts/figtree-600.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:dark;--bg:#17101f;--deep:#0e0914;--ink:#f6eef3;--soft:#bdafbd;--line:#46384f;--rose:#f58aa0;--teal:#66cdc6;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:22px;min-height:44px;padding:8px 18px}
+button:hover{border-color:var(--soft)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+header{display:flex;gap:10px;padding:12px 16px;position:relative;z-index:3}
+.find{flex:1;max-width:460px;position:relative}
+.find input{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;background:var(--deep);padding:0 18px}.find input::placeholder{color:var(--soft)}
+#hits{position:absolute;top:50px;left:0;right:0;background:var(--deep);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#hits button,#hits p{display:block;width:100%;text-align:left;border:0;border-radius:0;padding:11px 18px;margin:0}
+#hits button:hover,#hits button:focus{background:#2a1f34}#hits small{color:var(--soft);display:block;font-size:14px}
+#openMap{margin-left:auto}#openMap,#closeMap{flex:none}
+#stage{position:relative;height:52vh;height:52dvh;min-height:300px}#dot{position:absolute;left:0;right:0;bottom:0;text-align:center;color:var(--soft);font-size:14px;margin:0;pointer-events:none}canvas{position:absolute;inset:0;width:100%;height:100%}
+#panel{padding:8px 20px 44px;max-width:640px;margin:auto}
+h1{font:500 16px/1.3 Figtree,system-ui,sans-serif;color:var(--soft);margin:0 0 4px}h1.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}h1.named{color:var(--rose);font-weight:600}#say{font:500 clamp(27px,6.6vw,34px)/1.14 var(--serif);margin:0 0 8px;text-wrap:balance}.play #say{min-height:2.28em}.play #hint{min-height:48px}h1.named+div #say{font-size:clamp(25px,6.2vw,32px)}#ask{font-weight:500;margin:0 0 10px}
+#steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}#steps input{flex:1 1 100%}#guess:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#dots:empty{flex:1}#steps button{flex:1 1 130px;user-select:none;-webkit-user-select:none;touch-action:manipulation;min-height:50px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#steps button:hover{background:#fff}
+.foot{display:flex;justify-content:space-between;align-items:center;margin:4px 0}.foot button{border:0;padding:8px 0;color:var(--soft)}.foot button:hover{color:var(--ink)}#dots{display:flex}#dots button{width:32px;height:44px;padding:0;display:grid;place-items:center;border-radius:8px}#dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#5a4a63}#dots [aria-current]::before{background:var(--rose)}.tries{display:flex;gap:9px;padding:14px 0}.tries i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--soft);transition:background .4s,border-color .4s}.tries .full{background:var(--rose);border-color:var(--rose)}#hint{color:#d8ccd6;margin:0 0 14px}#hint+#steps:empty{display:none}#hint[hidden]+#steps{margin-top:14px}#hint.two{min-height:48px}p{margin:0 0 12px}
+details{border-bottom:1px solid var(--line)}.key{color:var(--soft);font-size:15px}#read{min-height:24px;font-variant-numeric:tabular-nums;color:var(--teal);font-weight:500}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#ctl label{flex:1 1 100%;font-weight:500}
+#ctl [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--ink)}
+h2{font:600 22px/1.2 var(--serif);margin:18px 0 4px}
+#beats button{display:block;width:100%;text-align:left;border:0;border-radius:12px;padding:10px 14px;margin:4px 0;color:#ddd0da;background:#21182b}
+#beats button:hover{background:#2a1f34}#beats [aria-pressed=true]{background:#3a2b47;color:var(--ink)}
+#doors button{display:flex;width:100%;justify-content:space-between;gap:14px;align-items:baseline;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 0;text-align:left}
+#doors span{color:var(--soft);flex:1 1 0}#doors b{flex:0 1 auto;min-width:min-content;max-width:55%;font:600 21px/1.15 var(--serif);text-align:right}#doors button:hover b{color:var(--rose)}
+summary{padding:14px 0;cursor:pointer;font-weight:500}details p{color:#ddd0da}
+#map{position:fixed;inset:0;z-index:5;overflow:auto;background:linear-gradient(#2c1f38,var(--bg) 35%,#08050c);padding:16px}
+[hidden]{display:none!important}
+.bar{display:flex;justify-content:space-between;align-items:start;gap:16px;max-width:1240px;margin:0 auto 16px}.bar h2{font-size:32px;margin:0 0 4px}.bar p{color:var(--soft);margin:0;max-width:56ch}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:18px;max-width:1240px;margin:auto;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:24px}
+.cols section{scroll-snap-align:start}.cols h3{font:600 24px/1.1 var(--serif);margin:0;min-height:54px}.cols h3+p{color:var(--soft);font-size:14px;margin:4px 0 10px;min-height:42px}
+.cols ul{list-style:none;margin:0 0 0 6px;padding:0 0 0 18px;border-left:1px solid var(--line)}
+.cols li{position:relative;min-height:44px;display:flex;align-items:center;color:#a99bac;font-size:15px}
+.cols li::before{content:"";position:absolute;left:-22px;width:7px;height:7px;border-radius:50%;background:#5a4a63}
+.cols li.on::before{background:var(--rose);box-shadow:0 0 12px 3px #f58aa088;width:9px;height:9px;left:-23px}
+.cols li button{border:0;padding:4px 0;text-align:left;font-weight:600;color:var(--ink);font-size:16px;border-radius:4px}.cols li button:hover{color:var(--rose)}
+#tipBox{max-width:1240px;margin:0 auto;padding:18px 0 32px;border-top:1px solid var(--line);color:var(--soft)}#tipBox p{max-width:56ch}#tipMsg{margin:10px 0 0;min-height:24px;color:var(--teal)}
+@media(max-width:899px) and (max-height:720px){#stage{height:45vh;height:45dvh}}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 68px)}#stage{height:auto}#panel{overflow:auto;margin:0;padding:12vh 32px 40px 12px}}
+</style></head><body>
+<header><div class="find"><input id="q" type="search" placeholder="Type a concept, like “p-value”" aria-label="Find a concept" autocomplete="off"><div id="hits" hidden></div></div><button id="openMap">Map</button></header>
+<main><div id="stage"><canvas id="c" role="img"></canvas><p id="dot"></p></div>
+<div id="panel"><h1 id="t"></h1><div aria-live="polite"><p id="say"></p><p id="ask"></p></div><p id="hint" aria-live="polite"></p><div id="steps"></div>
+<div id="open"><div id="ctl"></div><p id="read"></p></div><div class="foot"><div id="dots"></div><button id="tell">Just tell me</button></div>
+<div id="rest"><h2>Where to go next</h2><div id="doors"></div>
+<details><summary>Explain more</summary><p id="kernel"></p><p class="key" id="key"></p><h2>The main ideas</h2><p class="key">Tap an idea to see it in the picture.</p><div id="beats"></div></details>
+<details><summary>The math</summary><p id="math"></p></details></div></div></main>
+<div id="map" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="bar"><div><h2 id="mt">Five questions statistics tries to answer</h2><p>The ideas get more advanced as you go down. Bright names are ready to open. Dim names are planned.</p></div><button id="closeMap">Close</button></div><div class="cols" id="cols"></div></div>
+<script src="engine.js"></script><script src="concepts.js"></script><script src="measure.js"></script><script src="steps.js"></script><script src="app.js"></script>
+</body></html>
