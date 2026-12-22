@@ -68,17 +68,17 @@ V.interval = { name: 'Confidence interval',
   doors: [['What should you believe after seeing the data?', 'bayes'], ['What if you estimate many things at once?', 'shrink'], ['Who should you ask?', 'sample']],
   math: 'Each bar here is x̄ ± z·s/√40. The confidence belongs to the procedure: P(interval covers μ) ≈ 0.95 over repeated samples. A probability statement about the one interval you have needs a prior, which is the Bayesian route.',
   start() {
-    const R = 35, K = 40, Q = [[50, 0.674], [80, 1.282], [90, 1.645], [95, 1.96], [99, 2.576]], S = (v) => 0.62 + v * 0.14, pts = (v) => Math.round(S(v) * 100); let x, q = 1.96, view = null;
+    const R = 35, K = 40, Q = [[50, 0.674], [80, 1.282], [90, 1.645], [95, 1.96], [99, 2.576]], S = (v) => 0.62 + v * 0.14, pts = (v) => Math.round(S(v) * 100); let x, q = 1.96, pc = 95, view = null;
     const rows = () => arr(R, (j) => { const s = x.slice(j * K, j * K + K), m = mean(s), h = (q * Math.sqrt(s.reduce((a, v) => a + (v - m) ** 2, 0) / (K - 1))) / Math.sqrt(K); return { m, a: m - h, b: m + h, bad: Math.abs(m) > h }; });
     /* The guided steps need two groups with clearly different averages that both include the real one, and at least one bar that misses. */
     for (let t = 0; t < 3000; t++) { x = arr(N, Z); const r = rows(), miss = r.filter((o) => o.bad).length; if (!r[0].bad && !r[1].bad && r[0].m > 0.1 && r[1].m < -0.1 && miss > 0 && miss < 4) break; }
-    slider((k) => `Confidence: ${Q[k][0]}%`, 0, 4, 1, 3, (k) => { q = Q[k][1]; blind = false; cur.draw(); }); btn('Ask new viewers', () => { x = arr(N, Z); blind = false; cur.draw(); });
+    slider((k) => `Confidence: ${Q[k][0]}%`, 0, 4, 1, 3, (k) => { q = Q[k][1]; pc = Q[k][0]; blind = false; cur.draw(); }); btn('Ask new viewers', () => { x = arr(N, Z); blind = false; cur.draw(); });
     /* What is on screen: 'ask' (40 ratings), 'avg' (their average), 'bar' (the range), 'two' (another group), or everything. */
     V.interval.view = (v) => { view = v; };
     return () => {
       const iv = rows(), miss = iv.filter((o) => o.bad).length, few = shown / K < 3, at = (j) => (shown === K ? 0.5 : few ? 0.72 - 0.42 * j : (j + 0.5) / R);
       iv.forEach((o, j) => { for (let k = 0; k < K; k++) put(j * K + k, clamp(S(x[j * K + k])), at(j), o.bad && !blind && !few ? ROSE : mix(TEAL, VIOLET, 0.25)); });
-      V.interval.test = { miss, R, avg: pts(iv[0].m), lo: pts(iv[0].a), hi: pts(iv[0].b) };
+      V.interval.test = { miss, R, avg: pts(iv[0].m), lo: pts(iv[0].a), hi: pts(iv[0].b), first: x.slice(0, K).map((v) => S(v) * 100), pc };
       over = () => {
         line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); note('0', px(0), H - 8, 0.7); note('100', px(1), H - 8, 0.7);
         if (!few && !blind) { line([[px(S(0)), 26], [px(S(0)), H - 26]], '#f6eef3', 1.5, 0.75); note('average for all viewers', px(S(0)), 18, 0.9); }
