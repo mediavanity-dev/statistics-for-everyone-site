@@ -17,7 +17,7 @@ V.points = { name: 'Point patterns',
   kernel: 'Scatter trees at random, and some trees will land close together while other places stay empty. Those clumps come from chance alone. To find out whether a clump means something, compare the pattern with a random one. If trees are closer together than chance would put them, something is pulling the trees together. If trees are farther apart, something is keeping the trees apart.',
   key: 'Each dot is one tree, seen from above. The land is 1,000 feet wide. Each short line joins a tree to its nearest neighbor. The trees are made up.',
   beats: [['Evenly spaced trees keep their distance. In nature, trees that compete for light and water can end up spaced this way.', 'Evenly spaced'], ['Random trees make clumps and gaps by chance. Many people see these clumps and think something caused them.', 'Random'], ['Clustered trees are much closer together than chance would put them. Seeds that fall near the parent tree make clusters.', 'Clustered']],
-  doors: [['Where are the busiest places?', 'density'], ['Are neighbors alike?', 'moran'], ['Why does chance make patterns?', 'walk']],
+  doors: [['Where are the busiest places?', 'density'], ['Are neighbors alike?', 'moran'], ['Is one cluster an outbreak?', 'scan']],
   math: 'The random pattern is complete spatial randomness, a Poisson process with constant intensity λ. Its expected nearest-neighbor distance is 1/(2√λ). The Clark–Evans ratio divides the observed mean distance by this value: below 1 means clustered, above 1 means evenly spaced. The comparison here includes Donnelly’s correction for trees near the edge. Ripley’s K extends the idea to every distance.',
   start() {
     const M = 350, FEET = 1000, a = tall(); let kind = 'Random', p;
@@ -37,19 +37,21 @@ V.density = { name: 'Kernel density',
   kernel: 'A pile of dots on a map is hard to read. So go to every spot on the map and count the orders nearby, with closer orders counting more. Color each spot by its count, and the busy areas stand out as hot spots. The answer depends on what you call nearby. A short distance shows every small bump, and a long distance blurs separate hot spots together.',
   key: 'Each small white dot is one pizza order. Each colored dot is one spot in the city. Bright spots have the most orders nearby, and dark spots have the fewest. The city is 20 blocks wide. The orders are made up.',
   beats: [['Nearby means 1 block. The three busy areas break into smaller hot spots.', 1], ['Nearby means 4 blocks. Three busy areas stand out.', 4], ['Nearby means 12 blocks. The three busy areas blur into one.', 12]],
-  doors: [['Could these clumps be chance?', 'points'], ['What if you measured values instead of counting?', 'krige'], ['What does a pile of dots look like in one direction?', 'distribution']],
+  doors: [['Could these clumps be chance?', 'points'], ['What if you measured values instead of counting?', 'krige'], ['Which hot spots are only luck?', 'local']],
   math: 'The estimate at a place s is f̂(s) = (1/nh²) Σ K((s − sᵢ)/h), where K is a bump that adds up to 1 and h is the bandwidth. This picture uses a Gaussian bump whose standard deviation is half the distance on the slider. The choice of h matters far more than the shape of K. Small h gives high variance, and large h gives high bias.',
   start() {
     const M = 300, a = tall(), WIDE = 20, spots = [[0.25, 0.72], [0.76, 0.62], [0.45, 0.22]]; let b = 4;
-    const p = arr(M, (i) => { for (;;) { const s = spots[i % 3], q = i % 6 === 5 ? [U(), U()] : [s[0] + 0.075 * Z(), s[1] + (0.075 * Z()) / a]; if (q[0] > 0.01 && q[0] < 0.99 && q[1] > 0.01 && q[1] < 0.99) return q; } });
+    const orders = () => arr(M, (i) => { for (;;) { const s = spots[i % 3], q = i % 6 === 5 ? [U(), U()] : [s[0] + 0.075 * Z(), s[1] + (0.075 * Z()) / a]; if (q[0] > 0.01 && q[0] < 0.99 && q[1] > 0.01 && q[1] < 0.99) return q; } });
+    let p;
+    /* The count nearby for every spot, and the number of hot spots: places at least a quarter as busy as the busiest, and busier than all eight neighbors. */
+    const look = (b) => { const L = lattice(), [c, r] = L, s2 = 2 * (b / 2 / WIDE) ** 2, d = arr(N, (i) => { const [x, y] = cell(i, L); let s = 0; for (const q of p) s += Math.exp(-((q[0] - x) ** 2 + ((q[1] - y) * a) ** 2) / s2); return s; }), top = Math.max(...d); let peaks = 0; d.forEach((v, i) => { const x = i % c, y = Math.floor(i / c); let up = v > top * 0.25; for (let j = -1; j < 2 && up; j++) for (let k = -1; k < 2; k++) if ((j || k) && x + k >= 0 && x + k < c && y + j >= 0 && y + j < r && d[(y + j) * c + x + k] > v) up = false; peaks += up; }); return { L, d, top, peaks }; };
+    /* Keeps a typical set of orders, where a short distance shows more hot spots than the three busy areas. */
+    for (let t = 0; t < 6; t++) { p = orders(); if (look(1).peaks > 3) break; }
     slider((k) => `Nearby means about ${k} block${k > 1 ? 's' : ''}`, 1, 12, 1, b, (k) => { b = k; cur.draw(); });
     let view = null; V.density.view = (v) => { view = v; };
     return () => {
       if (view === 'orders') { zoomT = 1.5; for (let i = 0; i < N; i++) put(i, ...p[i % M], CREAM); over = () => {}; V.density.test = { peaks: 0 }; return; }
-      const L = lattice(), [c, r] = L, s2 = 2 * (b / 2 / WIDE) ** 2, d = arr(N, (i) => { const [x, y] = cell(i, L); let s = 0; for (const q of p) s += Math.exp(-((q[0] - x) ** 2 + ((q[1] - y) * a) ** 2) / s2); return s; }), top = Math.max(...d); fill(L);
-      d.forEach((v, i) => { const t = v / top; put(i, ...cell(i, L), heat(t)); });
-      /* Hot spots: places at least a quarter as busy as the busiest, and busier than all eight neighbors. */
-      let peaks = 0; d.forEach((v, i) => { const x = i % c, y = Math.floor(i / c); let up = v > top * 0.25; for (let j = -1; j < 2 && up; j++) for (let k = -1; k < 2; k++) if ((j || k) && x + k >= 0 && x + k < c && y + j >= 0 && y + j < r && d[(y + j) * c + x + k] > v) up = false; peaks += up; });
+      const { L, d, top, peaks } = look(b); fill(L); d.forEach((v, i) => put(i, ...cell(i, L), heat(v / top)));
       over = () => pins(p, 1.3, 0.55);
       V.density.test = { peaks }; say(`${peaks} hot spot${peaks > 1 ? 's' : ''} on this map.`);
     };
@@ -59,7 +61,7 @@ V.moran = { name: 'Spatial autocorrelation',
   kernel: 'Places close together usually have things in common. Houses on the same street cost about the same, and neighboring towns get about the same weather. Spatial autocorrelation measures how alike neighbors are. Moran’s I is the most common measure. A value near 1 means neighbors are alike, a value near 0 means the arrangement looks random, and a negative value means neighbors tend to be opposites.',
   key: 'Each dot is one house, seen from above. Pink houses are expensive, and teal houses are cheap. The same 1,400 prices appear in every picture. Only the places change. The houses are made up.',
   beats: [['Neighbors are opposites. Every expensive house has cheap houses on all sides.', -1], ['Prices are placed at random. Knowing one price tells you nothing about the house next door.', 0], ['Neighbors are alike. Expensive houses sit together, and prices change slowly from place to place.', 1]],
-  doors: [['How can neighbors help you guess?', 'krige'], ['How do two measurements go together?', 'correlation'], ['Do the borders on a map matter?', 'maup']],
+  doors: [['How can neighbors help you guess?', 'krige'], ['Who counts as a neighbor?', 'neigh'], ['Do the borders on a map matter?', 'maup']],
   math: 'Moran’s I = (n/Σwᵢⱼ) · Σᵢⱼ wᵢⱼ(xᵢ − x̄)(xⱼ − x̄) / Σᵢ(xᵢ − x̄)², where wᵢⱼ is 1 for neighbors and 0 otherwise. With no spatial pattern, the expected value is −1/(n − 1). Positive autocorrelation means neighboring observations repeat some of the same information, so methods that assume independence report too much certainty.',
   start() {
     const f = arr(5, () => [U() * 6.3, 1.5 + 2.5 * U(), U() * 6.3, 1.5 + 2.5 * U()]); let k = 0.9; const how = (v) => (v < -0.6 ? 'opposites' : v < -0.15 ? 'a little different' : v < 0.15 ? 'unrelated' : v < 0.6 ? 'a little alike' : 'alike');
@@ -77,7 +79,7 @@ V.maup = { name: 'Modifiable areal unit problem',
   kernel: 'Maps often group people into areas, such as counties, zip codes, or voting districts. Someone chose where to draw those lines. Move the lines, and the same people can give a different answer. So before you trust a map of averages or winners, ask who drew the areas, and whether other areas would tell the same story.',
   key: 'Each dot is one person voting for the town mascot. Pink dots vote for the cat, and teal dots vote for the dog. Each label shows the winner of that district and the winner’s share of the votes. The town is made up.',
   beats: [['Lines from top to bottom. The dog wins three districts, and the cat wins two, which matches the vote.', 'Top to bottom'], ['Lines from side to side. Cat voters are outnumbered in every district, so the dog wins all five.', 'Side to side'], ['Two districts are packed with dog voters. The cat wins the other three districts with only 40% of all the votes.', 'Mixed']],
-  doors: [['Can combining groups reverse an answer?', 'simpson'], ['Can you make a map without borders?', 'density'], ['Are neighbors alike?', 'moran']],
+  doors: [['Can combining groups reverse an answer?', 'simpson'], ['Can you make a map without borders?', 'density'], ['Where should the colors change?', 'classes']],
   math: 'The problem has two parts. The scale effect: totals, correlations, and regression slopes change as small areas are merged into larger ones. The zoning effect: at one scale, different boundaries give different results (Openshaw and Taylor, 1979). Correlations often grow as areas get larger. Reading individual behavior from area averages is the related ecological fallacy.',
   start() {
     let kind = 'No lines'; const jx = arr(N, () => 0.7 * (U() - 0.5)), jy = arr(N, () => 0.7 * (U() - 0.5)), q = arr(N, U), order = arr(N, (i) => i).sort((a, b) => u[a] - u[b]);
@@ -98,7 +100,7 @@ V.krige = { name: 'Kriging',
   kernel: 'You can’t put a rain gauge everywhere, but nearby places usually get about the same rain. Kriging uses that fact. To guess the rain at a spot, kriging averages the gauges and gives the most weight to the closest ones. Kriging also shows how sure each guess is: very sure beside a gauge, and unsure far from every gauge.',
   key: 'Each circle with a white edge is one rain gauge. Every other dot is a guess for one spot on the map. Pink means more rain, and teal means less. When the picture shows how sure the guesses are, darker dots are less sure. The land is 60 miles wide. The rain is made up.',
   beats: [['Every spot gets a guess, based mostly on the closest gauges.', 'Show the guesses'], ['Guesses are least sure in the dark places, far from every gauge. A new gauge would help most there.', 'Show how sure'], ['Suppose rain changes within a few miles. Then a gauge tells you little about places farther away, and most guesses fall back to the average.', [8, 'Show the guesses']]],
-  doors: [['Are neighbors really alike?', 'moran'], ['What if you count events instead?', 'density'], ['How sure can one average be?', 'interval']],
+  doors: [['Are neighbors really alike?', 'moran'], ['What if you count events instead?', 'density'], ['What if direction matters?', 'aniso']],
   math: 'The prediction ẑ(s₀) = Σ λᵢz(sᵢ) uses the weights that minimize prediction variance while adding up to 1, which makes the prediction unbiased. The weights come from a model of how similarity fades with distance, a covariance function or variogram. This picture uses a Matérn model with smoothness 3/2. In machine learning, the same method is called Gaussian process regression.',
   start() {
     const a = tall(), K = 25, true_ = (x, y) => 1.6 + 1.1 * Math.exp(-((x - 0.3) ** 2 + (y - 0.68) ** 2) / 0.05) - 0.8 * Math.exp(-((x - 0.75) ** 2 + (y - 0.75) ** 2) / 0.06) + 0.9 * Math.exp(-((x - 0.72) ** 2 + (y - 0.25) ** 2) / 0.04) - 0.6 * Math.exp(-((x - 0.2) ** 2 + (y - 0.2) ** 2) / 0.05);
