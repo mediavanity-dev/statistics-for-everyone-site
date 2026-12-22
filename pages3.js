@@ -14,7 +14,7 @@ page('linreg', { name: 'Linear regression',
   start() {
     const M = 60, x = z.slice(0, M).map((v) => 72 + 8.5 * clamp(v, -2.3, 2.3)), y = x.map((v, i) => 125 + 3 * (v - 72) + 17 * z2[i]), mx = mean(x), my = mean(y), b0 = slope(x, y); let b = b0, view = null; V.linreg.view = (v) => { view = v; };
     const r = slider((v) => `Extra coffees for each degree: ${minus(v.toFixed(1))}`, -2, 6, 0.1, b, (v) => { b = v; cur.draw(); }); btn('Use the best line', () => { b = b0; r.quiet(b0); cur.draw(); }); const SX = (v) => (v - 50) / 44, SY = (v) => (v - 20) / 210, at = (v) => my + b * (v - mx), sum = (k) => mean(x.map((v, i) => (y[i] - my - k * (v - mx)) ** 2));
-    return () => { zoomT = 2; for (let i = 0; i < N; i++) { const j = i % M; put(i, SX(x[j]), SY(y[j]), ramp(Math.abs(y[j] - at(x[j])) / 50)); } const more = sum(b) / sum(b0); V.linreg.test = { b0, more };
+    return () => { zoomT = 2; for (let i = 0; i < N; i++) { const j = i % M; put(i, SX(x[j]), SY(y[j]), ramp(Math.abs(y[j] - at(x[j])) / 50)); } const more = sum(b) / sum(b0); V.linreg.test = { b0, more, x, y };
       over = () => { ends('50°F', '94°F', 'more sold', 'fewer sold'); if (view === 'plain') return; for (let j = 0; j < M; j++) line([[X[j], Y[j]], [X[j], py(SY(at(x[j])))]], '#f6eef3', 1, 0.4 * A[j]); line([[px(0), py(SY(at(50)))], [px(1), py(SY(at(94)))]], '#fff', 2.5, 0.95); };
       say(more < 1.005 ? 'This line has the smallest possible total of squared misses.' : `The total of squared misses is ${more.toFixed(1)} times as big as the smallest possible total.`); };
   } });

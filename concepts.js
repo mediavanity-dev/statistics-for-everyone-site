@@ -114,7 +114,7 @@ V.correlation = { name: 'Correlation',
   start() {
     let r = 0.7; slider((k) => `Correlation: ${k.toFixed(2).replace('-', '−')}`, -1, 1, 0.01, r, (k) => { r = k; cur.draw(); }); const S = (v) => 0.5 + v / 7;
     let view = null; V.correlation.view = (v) => { view = v; }; const L = { food: ['shorter', 'taller', 'loves spicy food', 'hates it'], weight: ['shorter', 'taller', 'heavier', 'lighter'], cm: ['shorter', 'taller', 'more centimeters', 'fewer'] };
-    return () => { const y = z.map((v, i) => r * v + Math.sqrt(1 - r * r) * z2[i]); z.forEach((v, i) => put(i, S(v), S(y[i]), ramp(0.5 + y[i] / 5))); over = () => { ends(...(L[view] || ['less of one', 'more of one', 'more of the other', 'less of the other'])); if (view !== 'food') line([[px(S(-3)), py(S(-3 * r))], [px(S(3)), py(S(3 * r))]]); }; say(`One thing accounts for ${Math.round(r * r * 100)}% of the differences in the other thing.`); };
+    return () => { const y = z.map((v, i) => r * v + Math.sqrt(1 - r * r) * z2[i]); V.correlation.test = { r }; z.forEach((v, i) => put(i, S(v), S(y[i]), ramp(0.5 + y[i] / 5))); over = () => { ends(...(L[view] || ['less of one', 'more of one', 'more of the other', 'less of the other'])); if (view !== 'food') line([[px(S(-3)), py(S(-3 * r))], [px(S(3)), py(S(3 * r))]]); }; say(`One thing accounts for ${Math.round(r * r * 100)}% of the differences in the other thing.`); };
   } };
 
 V.simpson = { name: 'Simpson’s paradox',
