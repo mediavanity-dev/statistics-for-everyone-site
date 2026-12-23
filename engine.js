@@ -55,7 +55,9 @@ function slider(label, min, max, step, val, f) {
   l.append(t, r); $('ctl').append(l); return r;
 }
 const btn = (text, f, pressed) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => f(b); if (pressed != null) b.setAttribute('aria-pressed', pressed); $('ctl').append(b); return b; };
-const say = (t) => { if ($('read').textContent !== t) $('read').textContent = t; };
+/* Grammar for numbers filled into text: “an 8%”, “1 person”, “None of”. */
+const tidy = (t) => String(t).replace(/\b([Aa]) (?=8|11(?![\d.])|18(?![\d.])|1[18],\d)/g, '$1n ').replace(/(?<![\d.,−-])\b1 (people|tails|heads|tests|blocks|counties|trees|days)\b/g, (m, w) => `1 ${({ people: 'person', tails: 'tail', heads: 'head', tests: 'test', blocks: 'block', counties: 'county', trees: 'tree', days: 'day' })[w]}`).replace(/\bOnly 0 of\b/g, 'None of');
+const say = (t) => { t = tidy(t); if ($('read').textContent !== t) $('read').textContent = t; };
 const mark = (b) => { for (const e of $('beats').children) e.setAttribute('aria-pressed', e === b); };
 
 function size() {

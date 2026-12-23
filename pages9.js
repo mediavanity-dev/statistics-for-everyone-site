@@ -19,7 +19,7 @@ page('pct', { name: 'Percentiles and box plots',
     { say: 'Half the children are shorter than the median, and half are taller.', view: 'median', next: 'Split the children into four equal groups', get hint() { return `The median child is ${V.pct.test?.med} inches tall. Teal children are shorter, and pink children are taller.`; } },
     { say: 'Each color is one quarter of the children, 350 in each.', view: 'quart', next: 'Draw the four groups as a box', get hint() { return `The lines mark where 25%, 50%, and 75% of the children are shorter. The middle half of the children are between ${V.pct.test?.q1} and ${V.pct.test?.q3} inches tall.`; } },
     { say: 'The box holds the middle half. The lines reach the usual range.', view: 'box', next: 'Find the 90th percentile', get hint() { return `The ${V.pct.test?.out} white dots beside the lines are unusually short or tall children. A box plot shows each of those children as a dot.`; } },
-    { say: 'A percentile tells the share of people below a value. The 90th percentile is above 90%.', do: 90, hint: 'Doctors use percentiles on growth charts. Move the slider to choose another percentile.' }],
+    { say: 'A percentile tells the share of people below a value. At the 90th, you’re above 90% of people.', do: 90, hint: 'Doctors use percentiles on growth charts. Move the slider to choose another percentile.' }],
   start() {
     let p = 90, view = null; V.pct.view = (v) => { view = v; };
     const h = NZ.map((z) => 55 + 2.6 * z), o = arr(N, (i) => i).sort((a, b) => h[a] - h[b]), rank = new Float32Array(N); o.forEach((i, k) => { rank[i] = k; });
@@ -65,18 +65,18 @@ page('odds', { name: 'Odds and probability',
   } });
 
 page('risk', { name: 'Relative and absolute risk',
-  kernel: 'A headline says a pill cuts heart attacks in half. Half of what? If 4 people in 100 would have a heart attack without the pill, the pill brings the number down to 2 in 100. Two people in 100 are spared, and the other 98 would have done the same with or without the pill. “Half” is the relative risk, and “2 in 100” is the absolute risk difference. Both describe the same study.',
+  kernel: 'A headline says a pill cuts heart attacks in half. Half of what? If 4 people in 100 would have a heart attack without the pill, the pill brings the number down to 2 in 100. On balance, 2 fewer people in 100 have a heart attack; a trial can’t tell which people the pill helped. “Half” is the relative risk: the risk with the pill divided by the risk without it. “2 in 100” is the absolute risk difference. Both describe the same study.',
   key: 'Each dot is one person. People on the left didn’t take the pill, and people on the right took the pill. Pink people had a heart attack within five years. Each group has 700 people. The study is made up.',
-  beats: [['Low risk: 2 in 100 without the pill. The pill spares only 1 person in 100.', 2], ['Medium risk: 10 in 100. The pill spares 5 people in 100.', 10], ['High risk: 40 in 100. The same half spares 20 people in 100.', 40]],
+  beats: [['Low risk: 2 in 100 without the pill. The pill prevents only 1 heart attack in 100 people.', 2], ['Medium risk: 10 in 100. The pill prevents 5 heart attacks in 100 people.', 10], ['High risk: 40 in 100. The same half prevents 20 in 100.', 40]],
   doors: [['How do you make a fair comparison?', 'experiment'], ['How else can a chance be written?', 'odds'], ['Why does a positive test mislead?', 'bayesthm']],
-  math: 'With risk p₀ untreated and p₁ treated, the relative risk is RR = p₁/p₀, the relative risk reduction is 1 − RR, and the absolute risk reduction is ARR = p₀ − p₁. The number needed to treat is 1/ARR: here 1/0.02 = 50. The same relative risk gives very different absolute benefits at different starting risks, and the same arithmetic applies to harms (the number needed to harm). The CONSORT 2010 guidelines for reporting trials recommend giving both absolute and relative effect sizes for outcomes that either happen or don’t.',
+  math: 'With risk p₀ untreated and p₁ treated, the relative risk is RR = p₁/p₀, the relative risk reduction is 1 − RR, and the absolute risk reduction is ARR = p₀ − p₁. The number needed to treat is 1/ARR: here 1/0.02 = 50. The same relative risk gives very different absolute benefits at different starting risks, and the same arithmetic applies to harms (the number needed to harm). The CONSORT guidelines for reporting trials (2010, updated in 2025) recommend giving both absolute and relative effect sizes for outcomes that either happen or don’t.',
   dot: 'One dot is one person', steps: [
     { say: 'Each dot is one person. People on the right took a pill.', view: 'plain', do: 4, next: 'Show who had a heart attack', hint: 'Each group has 700 people. The study is made up.' },
     { say: 'Pink people had a heart attack within five years.', do: 4, next: 'Compare the two groups', hint: 'Without the pill, 28 people had a heart attack. With the pill, 14 people had a heart attack.' },
-    { say: 'The pill cut heart attacks in half. Headlines say “risk falls 50%.”', do: 4, next: 'Count the people the pill spared', hint: 'Comparing as a fraction gives the relative risk: 14 heart attacks is half of 28.' },
-    { say: 'The pill spared 14 people out of 700, or 2 in 100.', do: 4, next: 'Try people at higher risk', hint: 'The risk fell from 4 in 100 to 2 in 100. So about 50 people take the pill for each person the pill spares.' },
-    { say: 'At higher risk, the same half spares many more people.', do: 30, next: 'Put the idea into words', hint: 'Without the pill, 210 people had a heart attack, and with the pill, 105. The pill spared 105 people: 15 in 100.' },
-    { say: 'Relative risk says how much a risk shrinks. Absolute risk says how many people are spared.', do: 4, hint: 'Look for both numbers in a health headline. Move the slider to change the risk without the pill.' }],
+    { say: 'The pill cut heart attacks in half. Headlines say “risk falls 50%.”', do: 4, next: 'Count the heart attacks the pill prevented', hint: 'Comparing as a fraction gives the relative risk: 14 heart attacks is half of 28.' },
+    { say: 'The pill prevented 14 heart attacks in 700 people: 2 in 100.', do: 4, next: 'Try people at higher risk', hint: 'The risk fell from 4 in 100 to 2 in 100. So about 50 people take the pill for each heart attack it prevents.' },
+    { say: 'At higher risk, the same half prevents many more heart attacks.', do: 30, next: 'Put the idea into words', hint: 'Without the pill, 210 people had a heart attack, and with the pill, 105. The pill prevented 105: 15 in 100.' },
+    { say: 'Relative risk divides one risk by the other. Absolute risk counts how many heart attacks are prevented.', do: 4, hint: 'Look for both numbers in a health headline. Move the slider to change the risk without the pill.' }],
   start() {
     let b = 4, view = null; V.risk.view = (v) => { view = v; };
     slider((v) => `Heart attacks without the pill: ${v} in 100`, 2, 40, 2, b, (v) => { b = v; cur.draw(); });
@@ -84,27 +84,30 @@ page('risk', { name: 'Relative and absolute risk',
       box(I, 0.02, 0.03, 0.47, top, (i) => tone(i < n0)); box(I.map((i) => i + 700), 0.53, 0.03, 0.98, top, (i) => tone(i - 700 < n1)); zoomT = clamp((0.38 * cw) / dotSize(), 0.6, 2);
       V.risk.test = { b, n0, n1, spared: n0 - n1, pink: [arr(700, (i) => i < n0).filter(Boolean).length, arr(700, (i) => i < n1).filter(Boolean).length] };
       over = () => { for (const [x, t, n] of [[0.245, 'no pill', n0], [0.755, 'took the pill', n1]]) { note(t, px(x), py(top) - 32, 0.95); if (view !== 'plain') note(`${n} heart attacks`, px(x), py(top) - 12, 0.8, '#ff86a6'); } };
-      say(`Without the pill: ${n0} of 700. With the pill: ${n1} of 700. The pill spared ${n0 - n1} people, or ${b / 2} in 100.`); };
+      const p0 = n0 / 700, p1 = n1 / 700, pm = Math.round(196 * Math.sqrt((p0 * (1 - p0) + p1 * (1 - p1)) / 700) * 10) / 10, luck = pm >= b / 2;
+      say(`Without the pill: ${n0} of 700. With the pill: ${n1} of 700. The pill prevented ${n0 - n1}, or ${b / 2} in 100, give or take ${pm}${luck ? ': with groups this small, that could easily be luck.' : '.'}`); };
   } });
 
 page('resid', { name: 'Residuals',
-  kernel: 'Draw a straight line through data, and the line misses each point by some amount. Those misses are called residuals. Looked at by themselves, residuals should look like luck: no slope, no curve, no shape. When the residuals curve or fan out, the line was the wrong shape for the data, and a better model is waiting to be found.',
+  kernel: 'Draw a straight line through data, and the line misses each point by some amount. Those misses are called residuals. Looked at by themselves, residuals should look like luck: no slope, no curve, no shape. When the residuals curve, the line was the wrong shape for the data, and a better model is waiting to be found. When they fan out, the shape can be fine, but some predictions are less certain than others.',
   key: 'Each dot is one car braking hard. Dots farther to the right were going faster, and dots farther up needed more feet to stop. Pink cars stopped later than the line predicts, and teal cars stopped sooner. In the second picture, height shows only how far the line missed. The cars are made up.',
-  beats: [['The straight line. The misses curve up at both ends.', ['Straight line', 'What the line misses']], ['The curve. The misses form a flat band.', ['Curve', 'What the line misses']], ['The curve through the cars. Stopping distance grows faster than speed.', ['Curve', 'The cars']]],
+  beats: [['The straight line. The misses curve up at both ends.', ['Straight line', 'What the line misses']], ['The curve. The misses form a flat band.', ['Curve', 'What the line misses']], ['The curve through the cars. Stopping distance grows faster than speed.', ['Curve', 'The cars', 'Dry roads']], ['Some roads wet. The misses fan out: fast cars are harder to predict.', ['Curve', 'What the line misses', 'Some roads wet']]],
   doors: [['How is the straight line chosen?', 'linreg'], ['How do you draw a smooth curve?', 'spline'], ['Can a curve bend too much?', 'overfit']],
   math: 'A residual is eᵢ = yᵢ − ŷᵢ. Least squares with an intercept makes the residuals sum to zero and leaves them uncorrelated with x, so any pattern left in a residual plot is curvature, a changing spread (heteroscedasticity), or dependence between points. Plot residuals against fitted values or against each predictor. These cars follow a rule of thumb: about 2.2v feet while the driver reacts (1.5 seconds at v mph), plus v²/20 feet of braking on a dry road. Braking grows as v², so a quadratic fits and a straight line does not.',
   dot: 'One dot is one car', steps: [
-    { say: 'Each dot is one car braking hard. Faster cars are farther right.', view: 'plain', do: ['Straight line', 'The cars'], next: 'Draw a straight line through the cars', hint: 'Cars higher up needed more feet to stop. The cars are made up.' },
+    { say: 'Each dot is one car braking hard. Faster cars are farther right.', view: 'plain', do: ['Straight line', 'The cars', 'Dry roads'], next: 'Draw a straight line through the cars', hint: 'Cars higher up needed more feet to stop. The cars are made up.' },
     { say: 'The straight line runs close to most of the cars.', view: 'line', do: ['Straight line', 'The cars'], next: 'Color each car by the line’s miss', get hint() { return `On average, the line misses a car by ${V.resid.test?.m} feet.`; } },
     { say: 'Pink cars are above the line. Teal cars are below the line.', do: ['Straight line', 'The cars'], next: 'Lay the line flat and keep each miss', hint: 'Pink cars needed more feet to stop than the line says. Teal cars needed fewer.' },
     { say: 'Each dot now shows how far the line missed one car.', do: ['Straight line', 'What the line misses'], next: 'Draw a curve instead', hint: 'The misses make a curve. The line is too low for slow and fast cars, and too high in the middle.' },
     { say: 'The curve’s misses form a flat band, with no pattern.', do: ['Curve', 'What the line misses'], next: 'Name the misses', get hint() { return `The curve misses a car by ${V.resid.test?.m} feet on average. Stopping distance grows faster than speed, so a curve fits better.`; } },
-    { say: 'Residuals are what a line misses. A pattern in the residuals means the line has the wrong shape.', do: ['Straight line', 'What the line misses'], hint: 'Tap the buttons to compare the straight line with the curve, and the cars with the misses.' }],
+    { say: 'Residuals are what a line misses. A curve in them means the wrong shape; a fan means uneven certainty.', do: ['Straight line', 'What the line misses'], hint: 'Tap the buttons to compare the line with the curve, the cars with the misses, and dry roads with some wet ones.' }],
   start() {
-    let f = 'Straight line', k = 'The cars', view = null; V.resid.view = (v) => { view = v; };
-    const v = arr(N, (i) => 10 + 60 * EV[i]), d = v.map((s) => 2.2 * s + (s * s) / 20 + 10 * clamp(Z(), -2.4, 2.4)), mv = mean(v), b1 = slope(v, d), a1 = mean(d) - b1 * mv, c = lsq(N, (i) => [1, v[i] - mv, (v[i] - mv) ** 2], d);
-    const fit = { 'Straight line': (s) => a1 + b1 * s, Curve: (s) => c[0] + c[1] * (s - mv) + c[2] * (s - mv) ** 2 }, S = (s) => (s - 7) / 66, T = (x) => 0.02 + x / 460, Rr = (e) => 0.5 + e / 120;
-    choose(['Straight line', 'Curve'], f, (t) => { f = t; }); choose(['The cars', 'What the line misses'], k, (t) => { k = t; });
+    let f = 'Straight line', k = 'The cars', road = 'Dry roads', view = null; V.resid.view = (v) => { view = v; };
+    const v = arr(N, (i) => 10 + 60 * EV[i]), zz = v.map(() => clamp(Z(), -2.4, 2.4)), mv = mean(v), wet = arr(N, () => U() < 0.4);
+    const fits = (d) => { const b1 = slope(v, d), a1 = mean(d) - b1 * mv, c = lsq(N, (i) => [1, v[i] - mv, (v[i] - mv) ** 2], d); return { 'Straight line': (s) => a1 + b1 * s, Curve: (s) => c[0] + c[1] * (s - mv) + c[2] * (s - mv) ** 2 }; };
+    const DD = { 'Dry roads': v.map((s, i) => 2.2 * s + (s * s) / 20 + 10 * zz[i]) }; DD['Some roads wet'] = v.map((s, i) => 2.2 * s + (s * s) / 20 * (wet[i] ? 1.35 : 1) - (s * s) / 20 * 0.14 + 10 * zz[i] * (0.4 + s / 50)); const FF = { 'Dry roads': fits(DD['Dry roads']), 'Some roads wet': fits(DD['Some roads wet']) };
+    let d = DD[road], fit = FF[road]; const S = (s) => (s - 7) / 66, T = (x) => 0.02 + x / 460, Rr = (e) => 0.5 + e / 120;
+    choose(['Straight line', 'Curve'], f, (t) => { f = t; }); choose(['The cars', 'What the line misses'], k, (t) => { k = t; }); choose(['Dry roads', 'Some roads wet'], road, (t) => { road = t; d = DD[t]; fit = FF[t]; });
     return () => { const h = fit[f], e = d.map((x, i) => x - h(v[i])), miss = mean(e.map(Math.abs)), seg = (lo, hi) => mean(e.filter((_, i) => v[i] >= lo && v[i] < hi)), flat = k === 'What the line misses', word = f === 'Curve' ? 'curve' : 'line';
       V.resid.test = { f, k, m: miss.toFixed(0), ends: Math.min(seg(10, 18), seg(62, 70)), mid: seg(36, 44) };
       for (let i = 0; i < N; i++) put(i, S(v[i]), flat ? Rr(e[i]) : T(d[i]), view === 'plain' || view === 'line' ? CREAM : ramp(Rr(e[i]) * 1.8 - 0.4));
@@ -130,12 +133,15 @@ page('interact', { name: 'Interactions',
     let k = 'Own slopes', view = null; V.interact.view = (v) => { view = v; };
     const wet = arr(N, (i) => i % 2 === 0), x = arr(N, (i) => 10 * EV[i]), y = x.map((s, i) => (wet[i] ? 20 + 3 * s : 18 + 0.4 * s) + 4 * clamp(Z(), -2.5, 2.5)), I = arr(N, (i) => i);
     const fitOn = (J) => { const xs = J.map((i) => x[i]), ys = J.map((i) => y[i]), b = slope(xs, ys); return [mean(ys) - b * mean(xs), b]; }, one = fitOn(I), ow = fitOn(I.filter((i) => wet[i])), od = fitOn(I.filter((i) => !wet[i])), B = lsq(N, (i) => [1, x[i], wet[i] ? 1 : 0], y);
+    /* Give or take: 1.96 standard errors of a slope, from the misses around its line and the spread of spoonfuls. */
+    const sxx = (J, m) => J.reduce((a, i) => a + (x[i] - m(i)) ** 2, 0), gtOf = (J, f, m, p) => (1.96 * Math.sqrt(J.reduce((a, i) => a + (y[i] - f(i)) ** 2, 0) / (J.length - p) / sxx(J, m))).toFixed(1), Jw = I.filter((i) => wet[i]), Jd = I.filter((i) => !wet[i]), mw = mean(Jw.map((i) => x[i])), md = mean(Jd.map((i) => x[i]));
+    const gOne = gtOf(I, (i) => one[0] + one[1] * x[i], () => mean(x), 2), gSame = gtOf(I, (i) => B[0] + B[1] * x[i] + (wet[i] ? B[2] : 0), (i) => (wet[i] ? mw : md), 3), gW = gtOf(Jw, (i) => ow[0] + ow[1] * x[i], () => mw, 2), gD = gtOf(Jd, (i) => od[0] + od[1] * x[i], () => md, 2);
     choose(['One line', 'Same slope', 'Own slopes'], k, (t) => { k = t; }); const T = (v) => (v - 4) / 62, at = (s) => 0.02 + 0.096 * s;
     return () => { const gray = view === 'plain' || view === 'line'; for (let i = 0; i < N; i++) put(i, at(x[i]), T(y[i]), gray ? CREAM : wet[i] ? TEAL : ROSE);
       V.interact.test = { b: one[1], bw: ow[1], bd: od[1], same: B[1] };
       over = () => { ends('no fertilizer', '10 spoonfuls', 'taller', 'shorter'); if (view === 'plain') return; const L = ([a, b], c) => bold([0, 10].map((s) => [px(at(s)), py(T(a + b * s))]), c);
         if (k === 'One line' || gray) L(one, '#fff'); else if (k === 'Same slope') { L([B[0] + B[2], B[1]], '#5cded6'); L([B[0], B[1]], '#ff86a6'); } else { L(ow, '#5cded6'); L(od, '#ff86a6'); } };
-      say(k === 'One line' ? `One line: each spoonful adds ${one[1].toFixed(1)} inches.` : k === 'Same slope' ? `Same slope for both colors: ${B[1].toFixed(1)} inches a spoonful.` : `Teal: ${ow[1].toFixed(1)} inches a spoonful. Pink: ${od[1].toFixed(1)} inches a spoonful.`); };
+      say(k === 'One line' ? `One line: each spoonful adds ${one[1].toFixed(1)} inches, give or take ${gOne}.` : k === 'Same slope' ? `Same slope for both colors: ${B[1].toFixed(1)} inches a spoonful, give or take ${gSame}.` : `Teal: ${ow[1].toFixed(1)} inches a spoonful, give or take ${gW}. Pink: ${od[1].toFixed(1)}, give or take ${gD}.`); };
   } });
 
 page('season', { name: 'Seasonality',
@@ -152,15 +158,15 @@ page('season', { name: 'Seasonality',
     { say: 'A pattern that repeats every year is called seasonality. Take the pattern out to see real change.', do: 'Season taken out', hint: 'Reports call such numbers “seasonally adjusted.” Comparing a month with the same month a year earlier also works. Tap the buttons to switch views.' }],
   start() {
     let k = 'Season taken out', view = null; V.season.view = (v) => { view = v; }; const t = arr(N, (i) => i), w = (i) => (2 * Math.PI * i) / 365;
-    const v = t.map((i) => 220 + 0.05 * i + 90 * Math.cos(w(i - 196)) + 18 * clamp(Z(), -2.5, 2.5)), c = lsq(N, (i) => [1, i / 365, Math.cos(w(i)), Math.sin(w(i))], v), wave = (i) => c[2] * Math.cos(w(i)) + c[3] * Math.sin(w(i)), adj = t.map((i) => v[i] - wave(i)), amp = Math.hypot(c[2], c[3]), S = (x) => (x - 60) / 400, yr = (i) => Math.floor(i / 365);
+    const v = t.map((i) => 220 + 0.05 * i + 90 * Math.cos(w(i - 196)) + 18 * clamp(Z(), -2.5, 2.5)), c = lsq(N, (i) => [1, i / 365, Math.cos(w(i)), Math.sin(w(i))], v), wave = (i) => c[2] * Math.cos(w(i)) + c[3] * Math.sin(w(i)), adj = t.map((i) => v[i] - wave(i)), amp = Math.hypot(c[2], c[3]), tm = mean(t) / 365, gtG = Math.round(1.96 * Math.sqrt(t.reduce((a, i) => a + (v[i] - c[0] - (c[1] * i) / 365 - c[2] * Math.cos(w(i)) - c[3] * Math.sin(w(i))) ** 2, 0) / (N - 4) / t.reduce((a, i) => a + (i / 365 - tm) ** 2, 0))), S = (x) => (x - 60) / 400, yr = (i) => Math.floor(i / 365);
     choose(['Day by day', 'Every year together', 'Season taken out'], k, (x) => { k = x; });
     return () => { const days = k === 'Day by day', R = (x) => Math.round(x / 10) * 10;
       for (const i of t) { if (k === 'Every year together') put(i, (i % 365) / 364, S(v[i]), ramp(yr(i) / 3)); else put(i, i / (N - 1), S(days ? v[i] : adj[i]), days ? CREAM : ramp(yr(i) / 3)); }
       V.season.test = { g: Math.round(c[1]), amp, r: corr(adj, t.map((i) => Math.cos(w(i - 196)))), raw: corr(v, t.map((i) => Math.cos(w(i - 196)))) };
       over = () => { if (k === 'Every year together') { ends('January', 'December', 'more cones', 'fewer cones'); return; } ends('first day', 'last day', 'more cones', 'fewer cones');
-        if (days && view === 'seasons') for (let y = 0; y < 4; y++) { if (196 + 365 * y < N) note('summer', px((196 + 365 * y) / (N - 1)), py(S(360)), 0.95); if (15 + 365 * y < N) note('winter', px((15 + 365 * y) / (N - 1)), py(S(90)), 0.95); }
+        if (days && view === 'seasons') for (let y = 0; y < 4; y++) { if (196 + 365 * y < N) tag('summer', px((196 + 365 * y) / (N - 1)), py(S(360))); if (15 + 365 * y < N) tag('winter', px((15 + 365 * y) / (N - 1)), py(S(90))); }
         if (!days) bold([0, N - 1].map((i) => [px(i / (N - 1)), py(S(c[0] + (c[1] * i) / 365))])); };
-      say(days ? `Busiest day: ${Math.round(Math.max(...v))} cones. Slowest day: ${Math.round(Math.min(...v))} cones.` : k === 'Every year together' ? `The usual wave runs from about ${R(mean(v) - amp)} cones a day in winter to ${R(mean(v) + amp)} in summer.` : `With the season taken out, sales grew by about ${Math.round(c[1])} cones a day each year.`); };
+      say(days ? `Busiest day: ${Math.round(Math.max(...v))} cones. Slowest day: ${Math.round(Math.min(...v))} cones.` : k === 'Every year together' ? `The usual wave runs from about ${R(mean(v) - amp)} cones a day in winter to ${R(mean(v) + amp)} in summer.` : `With the season taken out, sales grew by about ${Math.round(c[1])} cones a day each year, give or take ${Math.max(1, gtG)}.`); };
   } });
 
 page('forecast', { name: 'Forecasts and their ranges',
@@ -174,7 +180,7 @@ page('forecast', { name: 'Forecasts and their ranges',
     { say: 'Here is one possible future for the next 50 days.', view: 'one', do: 50, next: 'Show 28 possible futures', hint: 'Rain and dry spells could push the level up or down. Nobody knows which.' },
     { say: 'Each line is one possible future. The lines spread apart over time.', view: 'many', do: 50, next: 'Draw the band that holds most futures', hint: 'Tomorrow’s level is easy to guess. The level in 50 days is not.' },
     { say: 'The band holds 90% of possible futures. The band widens with time.', do: 50, next: 'Put the idea into words', get hint() { const b = V.forecast.band, f = (x) => minus(x.toFixed(1)); return `Tomorrow: between ${f(b(1)[0])} and ${f(b(1)[1])} inches. In 50 days: between ${f(b(50)[0])} and ${f(b(50)[1])} inches.`; } },
-    { say: 'A good forecast gives a range, not one number. The range widens as you look farther ahead.', do: 50, hint: 'Weather apps and hurricane maps show ranges like this. Move the slider to look more days ahead, or tap “New futures.”' }],
+    { say: 'A good forecast gives a range, not one number. The range widens at first, then often levels off.', do: 50, hint: 'Weather apps and hurricane maps show ranges like this. Move the slider to look more days ahead, or tap “New futures.”' }],
   start() {
     const R = 28, K = 50, phi = 0.97; let e = arr(N, Z), T = K, view = null, past = [], L0 = 0; V.forecast.view = (v) => { view = v; };
     /* A past that ends well above the usual level, so the drift back can be seen; the lake is made up either way. */
@@ -213,7 +219,7 @@ page('change', { name: 'Changepoints',
       const sum = k === 'Running total', gray = view === 'plain' || view === 'avg'; V.change.test = { d, c0, found: f + 1, turn: Math.abs(cs[f]) };
       for (let i = 0; i < N; i++) put(i, i / (N - 1), sum ? Q(cs[i]) : S(wt[i]), gray ? CREAM : i <= f ? TEAL : ROSE); zoomT = 0.8;
       over = () => { ends('first bag', 'last bag', sum ? 'running total above 0' : 'heavier', sum ? 'running total below 0' : 'lighter'); const y0 = sum ? py(0.5) : py(S(m));
-        if (view !== 'plain') { bold([[px(0), y0], [px(1), y0]], '#fff', 1.6); note(sum ? '0' : 'average', px(0.03), y0 - 8, 0.9); }
+        if (view !== 'plain') { bold([[px(0), y0], [px(1), y0]], '#fff', 1.6); tag(sum ? '0' : 'average', px(0.03), y0 - 10); }
         if (!gray) upright(f / (N - 1), `bag ${f + 1}`, 34); };
       say(d ? `The running total turns at bag ${f + 1}. The machine really changed after bag ${c0}.` : `The machine never changed, but the running total still turns at bag ${f + 1}.`); };
   } });

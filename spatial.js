@@ -14,13 +14,13 @@ const spread = (n, a, tries, r = U) => { const p = []; while (p.length < n) { le
 const invert = (M) => { const m = M.length, Q = M.map((r, i) => [...r, ...arr(m, (j) => (i === j ? 1 : 0))]); for (let i = 0; i < m; i++) { let p = i; for (let j = i + 1; j < m; j++) if (Math.abs(Q[j][i]) > Math.abs(Q[p][i])) p = j; [Q[i], Q[p]] = [Q[p], Q[i]]; const d = Q[i][i]; for (let j = 0; j < 2 * m; j++) Q[i][j] /= d; for (let o = 0; o < m; o++) if (o !== i && Q[o][i]) { const f = Q[o][i]; for (let j = i; j < 2 * m; j++) Q[o][j] -= f * Q[i][j]; } } return Q.map((r) => r.slice(m)); };
 
 V.points = { name: 'Point patterns',
-  kernel: 'Scatter trees at random, and some trees will land close together while other places stay empty. Those clumps come from chance alone. To find out whether a clump means something, compare the pattern with a random one. If trees are closer together than chance would put them, something is pulling the trees together. If trees are farther apart, something is keeping the trees apart.',
-  key: 'Each dot is one tree, seen from above. The land is 1,000 feet wide. Each short line joins a tree to its nearest neighbor. The trees are made up.',
+  kernel: 'Scatter trees at random, and some trees will land close together while other places stay empty. Those clumps come from chance alone. To find out whether a clump means something, compare the pattern with a random one. If trees are closer together than chance would put them, either the trees attract each other or some places suit them better, as the Cox process page shows. If trees are farther apart, something is keeping the trees apart.',
+  key: 'Each dot is one tree, seen from above. The land covers a million square feet, as much as a square 1,000 feet on each side, whatever the shape of your screen. Each short line joins a tree to its nearest neighbor. The trees are made up.',
   beats: [['Evenly spaced trees keep their distance. In nature, trees that compete for light and water can end up spaced this way.', 'Evenly spaced'], ['Random trees make clumps and gaps by chance. Many people see these clumps and think something caused them.', 'Random'], ['Clustered trees are much closer together than chance would put them. Seeds that fall near the parent tree make clusters.', 'Clustered']],
   doors: [['Where are the busiest places?', 'density'], ['Are neighbors alike?', 'moran'], ['Is one cluster an outbreak?', 'scan']],
   math: 'The random pattern is complete spatial randomness, a Poisson process with constant intensity λ. Its expected nearest-neighbor distance is 1/(2√λ). The Clark–Evans ratio divides the observed mean distance by this value: below 1 means clustered, above 1 means evenly spaced. The comparison here includes Donnelly’s correction for trees near the edge. Ripley’s K extends the idea to every distance.',
   start() {
-    const M = 350, FEET = 1000, a = tall(); let kind = 'Random', p;
+    const M = 350, a = tall(), FEET = 1000 / Math.sqrt(a); let kind = 'Random', p;
     const make = { 'Evenly spaced': () => spread(M, a, 14), Random: () => arr(M, () => [U(), U()]), Clustered: () => { const home = spread(22, a, 4); return arr(M, (i) => { for (;;) { const h = home[i % 22], q = [h[0] + 0.028 * Z(), h[1] + (0.028 * Z()) / a]; if (q[0] > 0 && q[0] < 1 && q[1] > 0 && q[1] < 1) return q; } }); } };
     const set = (k) => { kind = k; p = make[k](); b.forEach((e) => e.setAttribute('aria-pressed', e.textContent === k)); if (cur === V.points) cur.draw(); };
     const b = Object.keys(make).map((k) => btn(k, () => set(k), false)); btn('Scatter again', () => set(kind)); set('Random');
@@ -44,15 +44,15 @@ V.density = { name: 'Kernel density',
     const orders = () => arr(M, (i) => { for (;;) { const s = spots[i % 3], q = i % 6 === 5 ? [U(), U()] : [s[0] + 0.075 * Z(), s[1] + (0.075 * Z()) / a]; if (q[0] > 0.01 && q[0] < 0.99 && q[1] > 0.01 && q[1] < 0.99) return q; } });
     let p;
     /* The count nearby for every spot, and the number of hot spots: places at least a quarter as busy as the busiest, and busier than all eight neighbors. */
-    const look = (b) => { const L = lattice(), [c, r] = L, s2 = 2 * (b / 2 / WIDE) ** 2, d = arr(N, (i) => { const [x, y] = cell(i, L); let s = 0; for (const q of p) s += Math.exp(-((q[0] - x) ** 2 + ((q[1] - y) * a) ** 2) / s2); return s; }), top = Math.max(...d); let peaks = 0; d.forEach((v, i) => { const x = i % c, y = Math.floor(i / c); let up = v > top * 0.25; for (let j = -1; j < 2 && up; j++) for (let k = -1; k < 2; k++) if ((j || k) && x + k >= 0 && x + k < c && y + j >= 0 && y + j < r && d[(y + j) * c + x + k] > v) up = false; peaks += up; }); return { L, d, top, peaks }; };
+    const look = (b) => { const L = lattice(), [c, r] = L, s2 = 2 * (b / 2 / WIDE) ** 2, d = arr(N, (i) => { const [x, y] = cell(i, L); let s = 0; for (const q of p) s += Math.exp(-((q[0] - x) ** 2 + ((q[1] - y) * a) ** 2) / s2); return s; }), top = Math.max(...d); let peaks = 0; const pk = []; d.forEach((v, i) => { const x = i % c, y = Math.floor(i / c); let up = v > top * 0.25; for (let j = -1; j < 2 && up; j++) for (let k = -1; k < 2; k++) if ((j || k) && x + k >= 0 && x + k < c && y + j >= 0 && y + j < r && d[(y + j) * c + x + k] > v) up = false; if (up) { peaks++; pk.push(i); } }); return { L, d, top, peaks, pk }; };
     /* Keeps a typical set of orders, where a short distance shows more hot spots than the three busy areas. */
     for (let t = 0; t < 6; t++) { p = orders(); if (look(1).peaks > 3) break; }
     slider((k) => `Nearby means about ${k} block${k > 1 ? 's' : ''}`, 1, 12, 1, b, (k) => { b = k; cur.draw(); });
     let view = null; V.density.view = (v) => { view = v; };
     return () => {
       if (view === 'orders') { zoomT = 1.5; for (let i = 0; i < N; i++) put(i, ...p[i % M], CREAM); over = () => {}; V.density.test = { peaks: 0 }; return; }
-      const { L, d, top, peaks } = look(b); fill(L); d.forEach((v, i) => put(i, ...cell(i, L), heat(v / top)));
-      over = () => pins(p, 1.3, 0.55);
+      const { L, d, top, peaks, pk } = look(b); fill(L); d.forEach((v, i) => put(i, ...cell(i, L), heat(v / top)));
+      over = () => { pins(p, 1.3, 0.55); g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.globalAlpha = 0.9; for (const i of pk) { const [x, y] = cell(i, L); g.beginPath(); g.arc(px(x), py(y), 13, 0, 6.3); g.stroke(); } g.globalAlpha = 1; };
       V.density.test = { peaks }; say(`${peaks} hot spot${peaks > 1 ? 's' : ''} on this map.`);
     };
   } };
@@ -107,6 +107,7 @@ V.krige = { name: 'Kriging',
     const first = spread(K, a, 5).map(([x, y]) => [0.05 + 0.9 * x, 0.06 + 0.88 * y]); let s = [...first], reach = 36, sure = false, view = null; const tint = (v) => ramp((v - 0.8) / 1.9);
     slider((v) => `A gauge tells you about places within ${v} miles`, 6, 60, 2, reach, (v) => { reach = v; cur.draw(); });
     const b = [['Show the guesses', false], ['Show how sure', true]].map(([t, v]) => btn(t, () => { sure = v; press(); cur.draw(); }, v === sure)), press = () => b.forEach((e, i) => e.setAttribute('aria-pressed', !!i === sure)); btn('Remove added gauges', () => { s = [...first]; cur.draw(); });
+    btn('Add a gauge far from the others', () => { if (s.length >= 60) return; let best = null, bd = -1; for (let i = 0; i < 30; i++) for (let j = 0; j < 30; j++) { const q = [0.02 + (0.96 * i) / 29, 0.02 + (0.96 * j) / 29], d = Math.min(...s.map((o) => Math.hypot(o[0] - q[0], (o[1] - q[1]) * a))); if (d > bd) { bd = d; best = q; } } s.push(best); mark(null); cur.draw(); }); // the same as a tap, for keyboards
     V.krige.view = (v) => { view = v; sure = v === 'sure'; press(); };
     let from = null; cv.onpointerdown = (e) => { from = guiding ? null : [e.clientX, e.clientY]; }; cv.onpointercancel = () => { from = null; };
     cv.onpointerup = (e) => { if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8 || s.length >= 60) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - pad) / (W - 2 * pad), y = (H - 26 - (e.clientY - r.top)) / (H - 52); if (x < 0 || x > 1 || y < 0 || y > 1 || s.some((q) => Math.hypot(q[0] - x, (q[1] - y) * a) < 0.02)) return; s.push([x, y]); mark(null); cur.draw(); };
@@ -146,7 +147,7 @@ Object.assign(STEPS, {
     { say: 'The dog wins three districts, and the cat wins two.', do: 'Top to bottom', next: 'Draw the lines a different way', hint: 'Each label shows the district’s winner and the winner’s share of the votes.' },
     { say: 'Nobody moved, and nobody’s vote changed. Now the dog wins all five.', do: 'Side to side', next: 'Draw the lines one more way', hint: 'Cat voters are now spread across every district, so cat voters are outnumbered everywhere.' },
     { say: 'Now the cat wins three districts, with only 40% of the votes.', do: 'Mixed', next: 'See what the lines did', hint: 'Two districts on the right are packed with dog voters. Every district still has about the same number of people.' },
-    { say: 'The votes never changed. When you group a map into areas, the lines can change the answer.', do: 'Mixed', hint: 'Lines matter for more than votes. Average income by county and test scores by zip code can change the same way.' }] },
+    { say: 'Grouping a map into areas can change the answer, even when the data underneath stay the same.', do: 'Mixed', hint: 'Lines matter for more than votes. Average income by county and test scores by zip code can change the same way.' }] },
   krige: { dot: 'One dot is a guess for one spot', steps: [
     { say: 'These 25 gauges measured the rain. What about everywhere else?', dot: 'One dot is one rain gauge', do: 36, view: 'gauges', show: 25, next: 'Guess the rain at every spot', hint: 'Each number is inches of rain. Pink gauges got more rain, and teal gauges got less.' },
     { say: 'Now every spot has a guess, based mostly on the closest gauges.', do: 36, view: 'guess', next: 'Show how sure each guess is', hint: 'The circles with white edges are the gauges. Every other dot is a guess.' },

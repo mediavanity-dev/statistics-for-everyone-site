@@ -16,7 +16,7 @@ V.points.how = {
     else for (let i = 0; i < 25; i++) T.push([100 + (i % 5) * 200 + (rnd() - 0.5) * 60, 100 + Math.floor(i / 5) * 200 + (rnd() - 0.5) * 60]);
     const P = T.map(([x, y]) => [Math.round(x), Math.round(y)]), nn = P.map((p, i) => { let b = -1, bd = 1e9; P.forEach((q, j) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (j !== i && d < bd) { bd = d; b = j; } }); return [b, Math.round(bd)]; });
     const tot = hSum(nn.map((q) => q[1])), mn = r1(tot / 25), R = r2(mn / 100), j0 = nn[0][0], dx = Math.abs(P[0][0] - P[j0][0]), dy = Math.abs(P[0][1] - P[j0][1]), X = (v) => 45 + v * 0.25, Y = (v) => 5 + v * 0.25;
-    const verdict = R < 0.8 ? 'closer together than chance: something pulls the trees together' : R > 1.2 ? 'farther apart than chance: something keeps the trees apart' : 'about as close as chance alone would put them';
+    const verdict = R < 0.8 ? 'closer together than chance: the trees attract each other, or some places suit them better' : R > 1.2 ? 'farther apart than chance: something keeps the trees apart' : 'about as close as chance alone would put them';
     return `<p>25 trees stand on land 1,000 feet wide. Are they closer together than chance would put them? Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('ratio =', ['c2', f1(mn), 'average distance seen', 2], '÷', ['c4', '100', 'expected by chance', 3])}<p class="res">Ratio <b>${f2(R)}</b>: ${verdict}</p>
       ${hTry(s, 'q', ['a', 'b', 'c'], (o) => ({ a: 'Clumped', b: 'Random', c: 'Even' })[o], 'Change how the trees grew.')}
@@ -39,7 +39,7 @@ V.density.how = {
       ${hEq('busy =', ['c2', 'weights', 'one for each order', 2], 'added ÷', ['c4', 'bump size', 'set by “nearby”', 4])}<p class="res">Busyness: <b>${f3(o.den)}</b> orders per square block</p>
       ${hTry(s, 'h', [1, 2, 4], (v) => `Nearby: ${v} block${v > 1 ? 's' : ''}`, 'Change what counts as nearby.')}
       ${card(1, 'c1', 'The orders', `${svg(240, `<circle cx="${cx}" cy="${cy}" r="${h * C}" fill="${HUE.c4}" opacity="0.18"/>${D.map((d, i) => hDot(cx + Math.cos((A[i] * Math.PI) / 180) * d * C, cy + Math.sin((A[i] * Math.PI) / 180) * d * C, HUE.c1, 5)).join('')}${hDot(cx, cy, '#fff', 5)}${hText(cx, cy - 10, 'corner', '#fff')}`)}<p>The white dot is the corner. The orders are ${D.join(', ')} blocks away; the shaded circle is “nearby.”</p>`)}
-      ${card(2, 'c2', 'A weight for each order', `<p>Each order gets a bell-shaped weight: 1 right at the corner, fading with distance. The bell’s width is half of “nearby,” ${o.sg} block${o.sg === 1 ? '' : 's'}. For the three closest orders:</p><p class="calc">${[0, 1, 2].map((i) => `(${D[i]} ÷ ${o.sg})² ÷ 2 = ${f2(o.q[i])}`).join('<br>')}</p><p>The weights are e to the minus those numbers: ${[0, 1, 2].map((i) => f2(o.wt[i])).join(', ')}.</p>`)}
+      ${card(2, 'c2', 'A weight for each order', `<p>Each order gets a bell-shaped weight: 1 right at the corner, fading with distance. The bell’s width is half of “nearby,” ${o.sg} block${o.sg === 1 ? '' : 's'}. For the three closest orders:</p><p class="calc">${[0, 1, 2].map((i) => `(${D[i]} ÷ ${o.sg})² ÷ 2 = ${f2(o.q[i])}`).join('<br>')}</p><p>The weights are e (a fixed number, about 2.72) to the minus those numbers: ${[0, 1, 2].map((i) => f2(o.wt[i])).join(', ')}.</p>`)}
       ${card(3, 'c3', 'Add the weights', `<p class="calc">${o.wt.map(f2).join(' + ')} = ${paint('c3', f2(o.tot))}</p><p>${h === 1 ? 'Only the closest orders count at all.' : h === 4 ? 'Even far orders count, almost as much as close ones.' : 'Close orders count most; far ones barely count.'}</p>`)}
       ${card(4, 'c4', 'Divide by the bump’s size', `<p>A wider bump catches more orders, so divide by its size, 6.28 × width², to compare maps fairly:</p><p class="calc">${f2(o.tot)} ÷ (6.28 × ${o.sg}²) = ${paint('c4', f3(o.den))}</p>${hBars(all.map((q) => q.den), { col: (k) => ([1, 2, 4][k] === h ? HUE.c4 : HUE.c2), lab: [[0, '1 block'], [1, '2 blocks'], [2, '4 blocks']] })}<p>A short “nearby” makes the corner look like a sharp peak; a long one spreads its orders over the whole area.</p>`)}
       ${card(5, '', 'Choosing nearby', `<p>Do this at every spot, color each spot, and the hot spots appear. Too short a distance shows every chance bump; too long blurs separate hot spots into one. The choice of distance matters far more than the shape of the bump.</p>`)}`;
@@ -129,7 +129,7 @@ V.local.how = {
 
 /* The modifiable areal unit problem: the same 25 votes, three ways to draw districts. */
 V.maup.how = {
-  title: (s) => `How ${({ a: 'east–west districts', b: 'north–south districts', c: 'one town-wide vote' })[s.q]} decide the mascot`,
+  title: (s) => `How ${({ a: 'east–west districts', b: 'north–south districts', c: 'one town-wide vote' })[s.q]} ${s.q === 'c' ? 'decides' : 'decide'} the mascot`,
   start: () => ({ q: 'a' }),
   render(s) {
     const G = [[1, 1, 1, 0, 0], [1, 0, 0, 1, 1], [1, 1, 0, 1, 0], [1, 0, 1, 0, 0], [0, 0, 0, 0, 1]], Dis = s.q === 'a' ? G : s.q === 'b' ? arr(5, (j) => G.map((r) => r[j])) : [G.flat()];
@@ -159,7 +159,7 @@ V.ecol.how = {
       ${card(2, 'c2', `${t.n}’s averages`, `<p class="calc">(${t.c.join(' + ')}) ÷ 3 = ${hSum(t.c) / 3}<br>(${t.z.join(' + ')}) ÷ 3 = ${f1(hSum(t.z) / 3)}</p>`)}
       ${card(3, 'c4', 'The slope across towns', `<p>From the lowest-coffee town to the highest, using the averages:</p><p class="calc">(8 − 7) ÷ (5 − 1) = ${paint('c4', '0.25')}</p><p>A quarter hour more sleep for each extra cup.</p>`)}
       ${card(4, 'c3', `The slope inside ${t.n}`, `<p class="calc">(${t.z[2]} − ${t.z[0]}) ÷ (${t.c[2]} − ${t.c[0]}) = ${paint('c3', '−0.5')}</p><p>Inside every town, each extra cup goes with half an hour less sleep. Work starts later in the coffee towns, so everyone there sleeps longer.</p>`)}
-      ${card(5, '', 'Places are not people', `<p>In 1950 William Robinson found that U.S. states with more immigrants had higher literacy, while immigrants themselves were less likely to read English: they had settled in states where literacy was high. When you have data on people, multilevel models estimate both slopes.</p>`)}`;
+      ${card(5, '', 'Places are not people', `<p>In 1950 William Robinson found that U.S. states with more immigrants had higher literacy, while immigrants themselves were less likely to be literate: they had settled in states where literacy was high. When you have data on people, multilevel models estimate both slopes.</p>`)}`;
   },
 };
 
@@ -184,7 +184,7 @@ V.small.how = {
 
 /* Disease mapping: a small county's rate is pulled toward its neighbors; a large county keeps its own. */
 V.dmap.how = {
-  title: (s) => `How a county of ${many(s.n)} learns from its neighbors`,
+  title: (s) => `How a county of ${many(s.n)} borrows from its neighbors`,
   start: () => ({ n: 500 }),
   render(s) {
     const pick = (n) => { const c = { 500: 3, 5000: 15, 50000: 110 }[n], raw = r1((c / n) * 1000), w = r2(n / (n + 2000)), sm = r2(w * raw + r2(1 - w) * 2); return { c, raw, w, sm }; }, n = s.n, o = pick(n), all = [500, 5000, 50000].map(pick), Nb = [2.1, 1.8, 2.2, 1.9];
@@ -218,7 +218,7 @@ V.scan.how = {
       ${card(1, 'c1', 'The road', `${svg(60, `<rect x="${18 + a * 3}" y="6" width="${n * 3 + 1}" height="42" rx="4" fill="none" stroke="#fff" stroke-width="2"/>${sick.map((v, i) => `<rect x="${(19 + i * 3).toFixed(1)}" y="12" width="2.2" height="30" fill="${v ? HUE.c3 : '#5d4f6a'}"/>`).join('')}${hText(20, 58, 'home 1', '#bdafbd', 'start')}${hText(320, 58, 'home 100', '#bdafbd', 'end')}`)}<p>Pink homes have a sick person. Every stretch of up to 50 homes was tried; the white box is the most unusual.</p>`)}
       ${card(2, 'c2', 'Inside against outside', `<p class="calc">inside: ${c} ÷ ${n} = ${pin}%<br>outside: ${C - c} ÷ ${N - n} = ${pout}%</p><p>A score built from both rates, the log likelihood ratio, comes to ${f1(sc)} for this stretch: the largest of all the stretches.</p>`)}
       ${card(3, 'c3', 'Shuffle and search again', `${hBars(bins, { col: (j) => (j >= Math.floor(sc) ? HUE.c3 : HUE.c2), lab: [[0, '0'], [6, '6'], [12, '12 or more']] })}<p>Shuffle which homes are sick, 199 times, and redo the whole search each time. The bars count the best scores luck found; the real score is ${f1(sc)}. ${k} shuffle${k === 1 ? '' : 's'} scored at least as high.</p>`)}
-      ${card(4, 'c4', 'The chance', `<p class="calc">(1 + ${k}) ÷ (1 + 199) = ${paint('c4', f3(p))}</p><p>${p < 0.05 ? 'Luck rarely finds a stretch this bad, so the cluster is probably real.' : 'Luck often finds a stretch this bad, so the worst stretch means little.'}</p>`)}
+      ${card(4, 'c4', 'The chance', `<p class="calc">(1 + ${k}) ÷ (1 + 199) = ${paint('c4', f3(p))}</p><p>${p < 0.05 ? 'Luck rarely finds a stretch this bad, so luck alone is a poor explanation.' : 'Luck often finds a stretch this bad, so the worst stretch means little.'}</p>`)}
       ${card(5, '', 'Circles on a map', `<p>On a real map the search uses circles of every size centered on every home: Kulldorff’s scan statistic. Because every shuffle repeats the full search, looking in many places is already paid for. Clusters shaped like a river or a road can slip past circles.</p>`)}`;
   },
 };
@@ -268,9 +268,9 @@ V.krige.how = {
     return `<p>Two rain gauges stand 30 miles apart: 40 mm fell at the first and 20 mm at the second. Places close together get similar rain; the link fades with distance. Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('guess =', ['c1', f3(l1), 'first gauge’s weight', 3], '× 40 +', ['c2', f3(l2), 'second gauge’s weight', 3], '× 20')}<p class="res">At ${x} miles: <b>${f2(pr)} mm</b>, give or take ${f1(sure)}</p>
       ${hTry(s, 'x', [10, 15, 40], (v) => `${v} miles`, 'Change where to guess.')}
-      ${card(1, 'c1', 'How alike places are', `<p>Here the link between two places is e to the minus (distance ÷ 20). The gauges are 30 miles apart, linked by ${c}. The spot is ${x} miles from the first gauge, linked by ${C1}, and ${Math.abs(30 - x)} from the second, linked by ${C2}.</p><p class="calc">1 − ${c} = ${f3(1 - c)}</p>`)}
+      ${card(1, 'c1', 'How alike places are', `<p>Here the link between two places is e (a fixed number, about 2.72) to the minus (distance ÷ 20). The gauges are 30 miles apart, linked by ${c}. The spot is ${x} miles from the first gauge, linked by ${C1}, and ${Math.abs(30 - x)} from the second, linked by ${C2}.</p><p class="calc">1 − ${c} = ${f3(1 - c)}</p>`)}
       ${card(2, 'c4', 'The weights', `<p>The best weights make the smallest typical error and add up to 1. With two gauges they come out as:</p><p class="calc">0.5 + (${C1} − ${C2}) ÷ (2 × (1 − ${c})) = ${paint('c1', f3(l1))}<br>1 − ${f3(l1)} = ${paint('c2', f3(l2))}</p>`)}
-      ${card(3, 'c3', 'The guess', `<p class="calc">${f3(l1)} × 40 + ${f3(l2)} × 20 = ${paint('c3', f2(pr))}</p><p>${x === 15 ? 'Halfway, each gauge counts equally.' : x === 40 ? 'Beyond the second gauge the weights still add to 1, so the guess stays between the two readings.' : 'Closer to the first gauge, its reading counts more.'}</p>`)}
+      ${card(3, 'c3', 'The guess', `<p class="calc">${f3(l1)} × 40 + ${f3(l2)} × 20 = ${paint('c3', f2(pr))}</p><p>${x === 15 ? 'Halfway, each gauge counts equally.' : x === 40 ? 'Beyond the second gauge, both weights are still positive and add to 1, so the guess stays between the two readings.' : 'Closer to the first gauge, its reading counts more.'}</p>`)}
       ${card(4, 'c2', 'How sure', `${svg(165, `<path d="M${P.map(([t, m, r]) => `${X(t).toFixed(1)} ${Y(m + r).toFixed(1)}`).join('L')}L${[...P].reverse().map(([t, m, r]) => `${X(t).toFixed(1)} ${Y(m - r).toFixed(1)}`).join('L')}Z" fill="${HUE.c4}" opacity="0.28"/>${hPath(P.map(([t, m]) => [X(t), Y(m)]), '#fff', 2)}${hDot(X(0), Y(40), HUE.c1, 6)}${hDot(X(30), Y(20), HUE.c1, 6)}${hDot(X(x), Y(pr), HUE.c3, 5)}${hText(X(0), 162, '0')}${hText(X(30), 162, '30')}${hText(X(50), 162, '50 miles')}`)}<p>The white line is the guess everywhere; the band shows how sure. The band pinches to nothing at each gauge and widens away from them.</p>`)}
       ${card(5, '', 'The same idea elsewhere', `<p>Mining engineers named kriging after Danie Krige, who estimated gold in South Africa. Machine learning uses the same method under the name Gaussian process regression.</p>`)}`;
   },
@@ -301,15 +301,15 @@ V.ripley.how = {
   render(s) {
     if (!hRipCache) { const rr = hRand(61), g = hGz(rr), P = []; for (let k = 0; k < 35; k++) { const cx = 90 + (k % 6) * 165 + (rr() - 0.5) * 80, cy = 90 + Math.floor(k / 6) * 165 + (rr() - 0.5) * 80; for (let i = 0; i < 10; i++) P.push([clamp(cx + g() * 30, 0, 1000), clamp(cy + g() * 30, 0, 1000)]); } hRipCache = P; }
     const P = hRipCache, r = s.r, inner = P.filter(([x, y]) => x >= r && y >= r && x <= 1000 - r && y <= 1000 - r), m = inner.length, tot = hSum(inner.map(([x, y]) => P.filter(([a, b]) => (a !== x || b !== y) && Math.hypot(a - x, b - y) <= r).length));
-    const avg = r2(tot / m), K = Math.round(avg / 0.00035), ex = Math.round(3.1416 * r * r), L = r1(Math.sqrt(K / 3.1416) - r), pick = [12, 57, 103, 160, 201, 255, 300, 333];
+    const avg = r2(tot / m), K = Math.round(avg / 0.00035), ex = Math.round(3.1416 * r * r), L = r1(Math.sqrt(K / 3.1416) - r), [eLo, eHi] = { 50: [-2.8, 2.6], 100: [-4.4, 3.6], 200: [-10.9, 9.6] }[r], pick = [12, 57, 103, 160, 201, 255, 300, 333];
     return `<p>350 trees stand on land 1,000 feet wide. Up close they grow in clumps; are they clumped at ${r} feet? Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('K =', ['c2', f2(avg), 'neighbors per tree', 2], '÷', ['c4', '0.00035', 'trees per square foot', 3])}<p class="res">K = <b>${many(K)}</b> against ${many(ex)} for random trees</p>
       ${hTry(s, 'r', [50, 100, 200], (v) => `${v} feet`, 'Change the circle size.')}
       ${card(1, 'c1', 'Circles', `${svg(262, `<rect x="45" y="5" width="250" height="250" fill="none" stroke="#85748f"/>${P.map(([x, y]) => hDot(45 + x * 0.25, 5 + y * 0.25, '#ece0f0', 1.6)).join('')}${pick.map((i) => `<circle cx="${(45 + P[i][0] * 0.25).toFixed(1)}" cy="${(5 + P[i][1] * 0.25).toFixed(1)}" r="${r * 0.25}" fill="${HUE.c3}" fill-opacity="0.15" stroke="${HUE.c3}"/>`).join('')}`)}<p>A circle of ${r} feet around a few trees. Every tree at least ${r} feet from the edge gets one, so no circle spills off the map: ${m} trees.</p>`)}
       ${card(2, 'c2', 'Neighbors per tree', `<p>Count the other trees inside each circle, add, and divide by the number of circles:</p><p class="calc">${tot} ÷ ${m} = ${paint('c2', f2(avg))}</p>`)}
       ${card(3, 'c4', 'Divide by how crowded the land is', `<p class="calc">350 ÷ (1,000 × 1,000) = 0.00035<br>${f2(avg)} ÷ 0.00035 = ${paint('c4', many(K))}</p><p>For random trees, K is simply the circle’s area:</p><p class="calc">3.1416 × ${r}² = ${many(ex)}</p>`)}
-      ${card(4, 'c3', 'Compare', `<p>Turn K back into a distance and subtract the circle’s size. Random trees give 0:</p><p class="calc">√(${many(K)} ÷ 3.1416) − ${r} = ${paint('c3', minus(f1(L)))}</p><p>${L > 8 ? 'Clearly above 0: the trees are clumped at this distance.' : L < -8 ? 'Below 0: evenly spread at this distance.' : 'Close to 0: at this distance the clumps themselves look about random.'}</p>`)}
-      ${card(5, '', 'Every distance at once', `<p>Plot this for every circle size and one chart shows the scale of clumping. To judge what luck could do, compare with many random patterns.</p>`)}`;
+      ${card(4, 'c3', 'Compare', `<p>Turn K back into a distance and subtract the circle’s size. Random trees give 0:</p><p class="calc">√(${many(K)} ÷ 3.1416) − ${r} = ${paint('c3', minus(f1(L)))}</p><p>In 199 random patterns of 350 trees, this number ran from ${minus(f1(eLo))} to ${f1(eHi)} at ${r} feet.</p><p>${L > eHi ? 'Above that range: the trees are clumped at this distance.' : L < eLo ? 'Below that range: the trees are evenly spread at this distance.' : 'Inside that range: at this distance, luck alone could explain it.'}</p>`)}
+      ${card(5, '', 'Every distance at once', `<p>Plot this for every circle size and one chart shows the scale of clumping. The range from random patterns, drawn for every size, shows where luck ends.</p>`)}`;
   },
 };
 
@@ -356,7 +356,7 @@ V.cox.how = {
   render(s) {
     const rz = hGz(hRand(71)), ru = hRand(72), Z = arr(16, () => rz()), U = arr(16, () => ru()), q = (l, u) => { let k = 0, p = Math.exp(-l), c = p; while (c < u && k < 200) { k++; p *= l / k; c += p; } return k; };
     const g = s.g, G = Z.map((z) => g * z), cnt = G.map((v, i) => q(5 * Math.exp(v), U[i])), m = r2(hSum(cnt) / 16), S = r1(hSum(cnt.map((c) => (c - m) ** 2))), v = r2(S / 15), ra = r2(v / m);
-    return `<p>A field is split into 16 plots. Wildflowers fall at random, but more grow where the soil is wet, and you cannot see the water. Each color is one step. Tap a number to jump to its step.</p>
+    return `<p>A field is split into 16 plots. Wildflowers fall at random, but more grow where the soil is wet, and you cannot see the water. e below is a fixed number, about 2.72. Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('flowers expected =', ['c4', '5', 'on average soil', 1], '× e to the', ['c1', 'wetness', 'hidden', 1])}<p class="res">Spread ÷ average: <b>${f2(ra)}</b>${g ? '' : ', close to 1'}</p>
       ${hTry(s, 'g', [0, 0.6, 1], (o) => (o ? `Wetness varies ${o}` : 'Even soil'), 'Change how much the hidden wetness varies.')}
       ${card(1, 'c1', 'The hidden layer', `<p>Each plot has a hidden wetness; average soil gets 5 flowers. A plot one step wetter or drier:</p><p class="calc">5 × 2.718 = 13.59<br>5 ÷ 2.718 = 1.84</p><p>The e keeps the expected count above zero, however dry the plot.</p>`)}
@@ -374,14 +374,14 @@ V.st.how = {
   render(s) {
     const x = [0.2, 0.6, 1.1, 1.5, 2.2, 2.6, 3.1, 3.6, 4.2, 4.5, 5.1, 5.6], w = s.q === 'a' ? [1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7] : [4, 6, 1, 7, 2, 5, 3, 6, 1, 4, 2, 3], pr = [];
     for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) pr.push([i, j, Math.abs(x[i] - x[j]) < 1, Math.abs(w[i] - w[j]) <= 1]);
-    const P = pr.filter((q) => q[2]).length, T = pr.filter((q) => q[3]).length, B = pr.filter((q) => q[2] && q[3]).length, ex = r2((P * T) / 66), ra = r2(B / ex), X = (v) => 30 + v * 50, Y = (v) => 150 - v * 18, hue = (k) => `hsl(${170 + (k - 1) * 25} 70% 65%)`;
+    const P = pr.filter((q) => q[2]).length, T = pr.filter((q) => q[3]).length, B = pr.filter((q) => q[2] && q[3]).length, ex = r2((P * T) / 66), ra = r2(B / ex), rq = hRand(81), K = (() => { let k = 0; for (let r = 0; r < 999; r++) { const v = [...w]; for (let i = 11; i > 0; i--) { const j = Math.floor(rq() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } let b = 0; for (const [i, j, near] of pr) if (near && Math.abs(v[i] - v[j]) <= 1) b++; if (b >= B) k++; } return k; })(), pv = r3((1 + K) / 1000), X = (v) => 30 + v * 50, Y = (v) => 150 - v * 18, hue = (k) => `hsl(${170 + (k - 1) * 25} 70% 65%)`;
     return `<p>Twelve flu cases, each with a place (miles across the city) and a week. Do cases close in place also come close in time? Each color is one step. Tap a number to jump to its step.</p>
-      ${hEq('ratio =', ['c3', `${B}`, 'pairs close in both', 3], '÷', ['c4', f2(ex), 'expected from place and time alone', 3])}<p class="res">Ratio <b>${f2(ra)}</b>: ${ra > 1.5 ? 'the outbreak moves' : 'no link between place and time'}</p>
+      ${hEq('ratio =', ['c3', `${B}`, 'pairs close in both', 3], '÷', ['c4', f2(ex), 'expected from place and time alone', 3])}<p class="res">Ratio <b>${f2(ra)}</b>: ${pv < 0.05 ? 'cases close in place are also close in time' : 'no link between place and time'}</p>
       ${hTry(s, 'q', ['a', 'b'], (o) => (o === 'a' ? 'Moving outbreak' : 'Weeks shuffled'), 'Change the weeks.')}
       ${card(1, 'c1', 'The cases', `${svg(165, `<path d="M30 150H320M30 10V150" stroke="#85748f"/>${pr.filter((q) => q[2] && q[3]).map(([i, j]) => `<path d="M${X(x[i])} ${Y(w[i])}L${X(x[j])} ${Y(w[j])}" stroke="#fff" stroke-width="1.4"/>`).join('')}${x.map((v, i) => hDot(X(v), Y(w[i]), hue(w[i]), 6)).join('')}${hText(320, 163, 'place, miles', '#bdafbd', 'end')}${hText(34, 12, 'week', '#bdafbd', 'start')}`)}<p>Each dot is one case; lines join pairs less than a mile apart and at most a week apart.</p>`)}
       ${card(2, 'c2', 'Count the pairs', `<p class="calc">12 × 11 ÷ 2 = 66</p><p>Of the 66 pairs, ${P} are close in place, ${T} are close in time, and ${B} are close in both.</p>`)}
       ${card(3, 'c4', 'What place and time alone predict', `<p>If the weeks had nothing to do with the places, the share close in time would be the same among the pairs close in place:</p><p class="calc">${P} × ${T} ÷ 66 = ${paint('c4', f2(ex))}</p>`)}
-      ${card(4, 'c3', 'Compare', `<p class="calc">${B} ÷ ${f2(ex)} = ${paint('c3', f2(ra))}</p><p>${ra > 1.5 ? 'Far more pairs are close in both than chance predicts: the outbreak travels across the city.' : 'About as many as chance predicts: the same places and weeks, with no movement.'} A map of all cases, or a weekly count, would look the same either way.</p>`)}
+      ${card(4, 'c3', 'Compare', `<p class="calc">${B} ÷ ${f2(ex)} = ${paint('c3', f2(ra))}</p><p>Shuffle the weeks among the cases 999 times. ${K} shuffle${K === 1 ? '' : 's'} gave at least ${B} pairs close in both:</p><p class="calc">(1 + ${K}) ÷ (1 + 999) = ${f3(pv)}</p><p>${pv < 0.05 ? 'Cases close in place are also close in time, far more than chance gives. The count alone can’t say why: separate local flare-ups would do the same. The picture adds the rest: each week’s cases sit farther along, so this outbreak travels.' : 'About as many as chance gives: the same places and weeks, with no link.'} A map of all cases, or a weekly count, would look the same either way.</p>`)}
       ${card(5, '', 'Place and time together', `<p>Statisticians call this count the Knox test; shuffling the weeks many times gives its p-value. Models where space and time are separate rule out moving patterns, so outbreaks need models where they combine. The space-time scan searches cylinders: a circle on the map, stretched over a span of weeks.</p>`)}`;
   },
 };

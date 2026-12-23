@@ -65,7 +65,7 @@ V.interact.how = {
   title: () => 'How an interaction is worked out',
   start: () => ({ g: 20 }),
   render(s) {
-    const dose = [0, 10, 20, 30], dry = dose.map((x) => 30 + 0.1 * x), wet = dose.map((x) => 40 + 0.5 * x), pred = 30 + 0.1 * s.g + 10 + 0.4 * s.g, same = r1(35 + 0.3 * s.g), [X, Y, fr] = hBox(-2, 32, 25, 60, 170);
+    const dose = [0, 10, 20, 30], dry = dose.map((x) => 30 + 0.1 * x), wet = dose.map((x) => 40 + 0.5 * x), pred = 30 + 0.1 * s.g + 10 + 0.4 * s.g, same = r1(43 + 0.3 * s.g), [X, Y, fr] = hBox(-2, 32, 25, 60, 170);
     return `<p>Tomato plants with fertilizer, in grams, some dry and some watered. Heights are averages, in centimeters. Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('height = 30 +', ['c2', '0.1', 'dry slope', 1], '× fert + 10 × water +', ['c3', '0.4', 'interaction', 3], '× fert × water')}<p class="res">A watered plant with ${s.g} g: <b>${f1(pred)} cm</b></p>
       ${hTry(s, 'g', [10, 20, 30], (o) => `${o} g of fertilizer`, 'Try another amount.')}
@@ -73,7 +73,7 @@ V.interact.how = {
       ${card(2, 'c1', 'Watered plants', `<p class="calc">(${wet[3]} − ${wet[0]}) ÷ 30 = ${paint('c1', '0.5')} cm per gram</p><p>Watered plants gain five times as much from each gram.</p>`)}
       ${card(3, 'c3', 'The interaction', `<p>The interaction is how much the slope changes when the plant is watered:</p><p class="calc">0.5 − 0.1 = ${paint('c3', '0.4')}</p>`)}
       ${card(4, 'c4', 'Put it together', `<p>For a watered plant, water is 1, so every term counts:</p><p class="calc">30 + 0.1 × ${s.g} + 10 + 0.4 × ${s.g} = ${paint('c4', f1(pred))}</p><p>For a dry plant, water is 0, and only 30 + 0.1 × ${s.g} = ${f1(30 + 0.1 * s.g)} is left.</p>`)}
-      ${card(5, '', 'One slope for both', `<p>Without the interaction, the model must give both groups the same slope, about 0.3. It then predicts ${f1(same)} cm for this watered plant, ${f1(pred - same)} too little, and too much for dry plants. Asking “how much does fertilizer help?” has no single answer here.</p>`)}`;
+      ${card(5, '', 'One slope for both', `<p>Drop the interaction but keep water, and the best fit gives both groups the same slope, 0.3, with watered plants 16 cm taller: height = 27 + 0.3 × fert + 16 × water. For this watered plant:</p><p class="calc">27 + 0.3 × ${s.g} + 16 = ${f1(same)}<br>${f1(pred)} − ${f1(same)} = ${minus(f1(pred - same))}</p><p>The misses grow toward the ends: 3 cm too high for watered plants with no fertilizer, 3 cm too low at 30 g, and the reverse for dry plants. Asking “how much does fertilizer help?” has no single answer here.</p>`)}`;
   },
 };
 
@@ -118,14 +118,14 @@ V.risk.how = {
   start: () => ({ p: 4 }),
   render(s) {
     const p0 = s.p, p1 = p0 / 2, arr2 = p0 - p1, nnt = r1(100 / arr2), mix = hMix(100, 13), g = (k) => hGrid(100, (i) => (mix[i] < k ? HUE.c3 : DIM), 20, 14);
-    return `<p>A trial: 100 people without the pill, 100 with it. Each color is one step. Tap a number to jump to its step.</p>
-      ${hEq('relative:', ['c4', `${p1} ÷ ${p0}`, 'step 2', 2], ' absolute:', ['c3', `${p0} − ${p1}`, 'step 3', 3])}<p class="res">“Cuts heart attacks in half”, and <b>${arr2} in 100</b> people are spared</p>
+    return `<p>Large trials have measured the long-run risks; here they are shown for 100 people without the pill and 100 with it. Each color is one step. Tap a number to jump to its step.</p>
+      ${hEq('relative:', ['c4', `${p1} ÷ ${p0}`, 'step 2', 2], ' absolute:', ['c3', `${p0} − ${p1}`, 'step 3', 3])}<p class="res">“Cuts heart attacks in half”, and <b>${arr2} in 100</b> heart attacks are prevented</p>
       ${hTry(s, 'p', [4, 20, 40], (o) => `${o} in 100 at risk`, 'Try another starting risk.')}
       ${card(1, 'c1', 'Both groups', `<p>Without the pill, ${p0} people in 100 have a heart attack. With it, ${p1}.</p><div class="pair">${g(p0)}${g(p1)}</div><p>Pink squares had a heart attack: without the pill first, then with it.</p>`)}
-      ${card(2, 'c4', 'Relative risk', `<p class="calc">${p1} ÷ ${p0} = ${paint('c4', '0.5')}<br>1 − 0.5 = 50% fewer</p><p>“Half” is true whatever the starting risk.</p>`)}
-      ${card(3, 'c3', 'Absolute risk', `<p class="calc">${p0}% − ${p1}% = ${paint('c3', `${arr2}%`)}</p><p>${arr2} people in 100 are spared. The other ${100 - arr2} would have had the same outcome either way.</p>`)}
-      ${card(4, 'c2', 'Number needed to treat', `<p>How many people must take the pill for one to be spared?</p><p class="calc">100 ÷ ${arr2} = ${paint('c2', f1(nnt))}</p>`)}
-      ${card(5, '', 'Ask for both', `<p>The same “half” spares ${arr2} in 100 people here, but only 1 in 100 for people whose starting risk is 2 in 100. Reports of trials should give both numbers, and the same arithmetic applies to harms caused by a pill.</p>`)}`;
+      ${card(2, 'c4', 'Relative risk', `<p class="calc">${p1} ÷ ${p0} = ${paint('c4', '0.5')}<br>1 − 0.5 = 50% fewer</p><p>The relative risk is the risk with the pill divided by the risk without it: 0.5. The relative risk reduction is what that takes away: 50%. “Half” is true whatever the starting risk.</p>`)}
+      ${card(3, 'c3', 'Absolute risk', `<p class="calc">${p0}% − ${p1}% = ${paint('c3', `${arr2}%`)}</p><p>On balance, ${arr2} fewer people in 100 have a heart attack. A trial can’t tell which people the pill helped.</p>`)}
+      ${card(4, 'c2', 'Number needed to treat', `<p>How many people must take the pill to prevent one heart attack?</p><p class="calc">100 ÷ ${arr2} = ${paint('c2', f1(nnt))}</p>`)}
+      ${card(5, '', 'Ask for both', `<p>The same “half” prevents ${arr2} heart attacks in 100 people here, but only 1 in 100 for people whose starting risk is 2 in 100. Reports of trials should give both numbers, and the same arithmetic applies to harms caused by a pill.</p>`)}`;
   },
 };
 
@@ -154,12 +154,12 @@ V.logit.how = {
   title: (s) => `How the chance of passing after ${s.h} hours is worked out`,
   start: () => ({ h: 8 }),
   render(s) {
-    const lo = r1(-4 + 0.8 * s.h), od = r2(Math.exp(lo)), p = r2(od / (1 + od)), [X, Y, fr] = hBox(0, 12, 0, 1.2, 170), mult = [1, 2.23, 4.97, 11.08];
-    return `<p>Students studied for a test for 0 to 12 hours. Each color is one step. Tap a number to jump to its step.</p>
+    const lo = r1(-4 + 0.8 * s.h), od = r2(Math.exp(lo)), p = r2(od / (1 + od)), [X, Y, fr] = hBox(0, 12, 0, 1.2, 170), mult = [1, 2.23, 4.95, 11.02];
+    return `<p>Students in a made-up class, not the one in the page’s picture, studied for a test for 0 to 12 hours. e is a fixed number, about 2.72. Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('log odds =', ['c1', '−4', 'start', 1], '+', ['c2', '0.8', 'per hour', 2], `× ${s.h}`)}<p class="res">= ${minus(f1(lo))}, so odds ${od} and a <b>${Math.round(p * 100)}%</b> chance of passing</p>
       ${hTry(s, 'h', [2, 5, 8, 10], (o) => `${o} hours`, 'Try other study hours.')}
       ${card(1, 'c1', 'A straight line for the log odds', `<p>The model draws a straight line, not for the chance itself, but for the log of the odds, which can be any number.</p><p class="calc">−4 + 0.8 × ${s.h} = ${paint('c1', minus(f1(lo)))}</p>`)}
-      ${card(2, 'c2', 'From log odds to odds', `<p>Undo the log: odds = e to the power ${minus(f1(lo))} = ${od}. Each extra hour multiplies the odds by e to the 0.8, which is 2.23:</p><p class="calc">1 × 2.23 = 2.23<br>2.23 × 2.23 = 4.97<br>4.97 × 2.23 = 11.08</p><p>So 5 hours gives odds of 1, and each hour after multiplies them: ${mult.join(', ')} …</p>`)}
+      ${card(2, 'c2', 'From log odds to odds', `<p>Undo the log: odds = e to the power ${minus(f1(lo))} = ${od}. Each extra hour multiplies the odds by e to the 0.8, which is 2.2255:</p><p class="calc">1 × 2.2255 = 2.2255<br>2.2255 × 2.2255 = 4.953<br>4.953 × 2.2255 = 11.02</p><p>So 5 hours gives odds of 1, and each hour after multiplies them: ${mult.join(', ')} …</p>`)}
       ${card(3, 'c3', 'From odds to a chance', `<p class="calc">${od} ÷ (1 + ${od}) = ${paint('c3', p)}</p>${svg(170, `${fr('hours →', 'chance')}<path d="M30 ${Y(1)}H320" stroke="#85748f" stroke-dasharray="3 3"/>${hText(318, Y(1) - 4, '100%', '#bdafbd', 'end')}${hPath(arr(61, (i) => [X(i / 5), Y(1 / (1 + Math.exp(-(-4 + 0.8 * (i / 5)))))]), HUE.c3, 2.4)}${hPath([[X(0), Y(-0.1)], [X(12), Y(1.25)]].map(([x, y]) => [x, Math.max(10, Math.min(150, y))]), '#fff', 1.4, ' stroke-dasharray="4 3"')}${hDot(X(s.h), Y(p), HUE.c3, 5)}`)}<p>The pink S-curve stays between 0% and 100%. A straight line, dashed, would pass 100% after about 10 hours.</p>`)}
       ${card(4, 'c4', 'Where the curve is steepest', `<p>At 5 hours the log odds are 0, the odds are 1, and the chance is 50%. The curve climbs fastest there, and levels off near 0% and 100%, where one more hour changes little.</p>`)}
       ${card(5, '', 'How the numbers are found', `<p>The start, −4, and the slope, 0.8, are the values under which the real passes and fails are most likely: maximum likelihood. If some number of hours split passes from fails perfectly, the slope would grow without limit.</p>`)}`;
@@ -180,7 +180,7 @@ V.overfit.how = {
       ${hTry(s, 'd', [1, 3, 11], (o) => ({ 1: 'Straight line', 3: 'Two bends', 11: 'Ten bends' })[o], 'Let the curve bend more.')}
       ${card(1, 'c1', 'Fit the old days', `${svg(180, `${fr('day →', 'cups')}${hPath(arr(221, (i) => { const t = 1 + i / 20; return [X(t), Y(clamp(fit(t), 0, 50))]; }), '#fff', 2)}${x.map((v, i) => hDot(X(v), Y(y[i]), HUE.c1)).join('')}${xn.map((v, i) => hDot(X(v), Y(yn[i]), HUE.c3, 3)).join('')}`)}<p>Teal dots are the 12 old days used to fit the curve. Pink dots are 11 new days, between them.</p>`)}
       ${card(2, 'c2', 'Misses on the old days', `<p class="calc">${eo.map((e) => `${f1(Math.abs(e))}²`).join(' + ')} = ${f1(so)}<br>${f1(so)} ÷ 12 = ${paint('c1', f1(mo))}</p>`)}
-      ${card(3, 'c3', 'Misses on new days', `<p class="calc">${en.map((e) => `${f1(Math.abs(e))}²`).join(' + ')} = ${f1(sn)}<br>${f1(sn)} ÷ 11 = ${paint('c3', f1(mn))}</p><p>${s.d === 11 ? 'The curve bent to touch every old day, luck included, and the luck doesn’t come back on new days.' : 'The new days are missed by about as much as the old ones.'}</p>`)}
+      ${card(3, 'c3', 'Misses on new days', `<p class="calc">${en.map((e) => `${f1(Math.abs(e))}²`).join(' + ')} = ${f1(sn)}<br>${f1(sn)} ÷ 11 = ${paint('c3', f1(mn))}</p><p>${s.d === 11 ? 'The curve bent to touch every old day, luck included, and the luck doesn’t come back on new days.' : 'Here the new days happen to sit closer to the curve than the old ones. With only 11 new days, this check is itself shaky: another 11 days could give a number half or twice as big. The ten-bend curve misses new days by far more than that.'}</p>`)}
       ${card(4, 'c4', 'Two kinds of error', `<p>A curve too stiff misses real patterns: bias. A curve too bendy chases luck: variance. The error on new days is luck you can’t predict, plus bias squared, plus variance, and the best curve balances the last two.</p>`)}
       ${card(5, '', 'Test on days the curve hasn’t seen', `<p>The misses on the old days always flatter a bendy curve. Cross-validation leaves some days out, fits on the rest, and scores the curve on the days left out, again and again.</p>`)}`;
   },
@@ -195,7 +195,7 @@ V.spline.how = {
     const A = arr(n, (r) => arr(n, (c) => (r === c ? 1 : 0))), D = arr(n - 2, (k) => [k, k + 1, k + 2]); D.forEach(([a, b, c]) => { const w = [1, -2, 1], id = [a, b, c]; id.forEach((p, i) => id.forEach((q, j) => { A[p][q] += s.l * w[i] * w[j]; })); });
     const bv = [...y]; for (let c = 0; c < n; c++) for (let r = c + 1; r < n; r++) { const f = A[r][c] / A[c][c]; if (!f) continue; for (let q = c; q < n; q++) A[r][q] -= f * A[c][q]; bv[r] -= f * bv[c]; } const fv = Array(n).fill(0); for (let r = n - 1; r >= 0; r--) { let t = bv[r]; for (let q = r + 1; q < n; q++) t -= A[r][q] * fv[q]; fv[r] = t / A[r][r]; }
     const f = fv.map(r1), miss = r2(hSum(y.map((v, i) => r2((v - f[i]) ** 2)))), bend = r2(hSum(arr(n - 2, (k) => r2((f[k] - 2 * f[k + 1] + f[k + 2]) ** 2)))), tot = r2(miss + s.l * bend), k0 = 9, [X, Y, fr] = hBox(-1, 20, 15, 25, 170);
-    return `<p>A cheap thermometer read the temperature 20 times; the readings jump around. Each color is one step. Tap a number to jump to its step.</p>
+    return `<p>A cheap thermometer read the temperature 20 times; the readings jump around. λ (lambda) is the stiffness setting: how much the curve is charged for bending. Each color is one step. Tap a number to jump to its step.</p>
       ${hEq('total =', ['c3', f2(miss), 'misses²', 2], '+', ['c4', many(s.l), 'λ', 4], '×', ['c2', f2(bend), 'bends²', 3])}<p class="res">= <b>${fc1(tot)}</b>, the smallest total any curve can reach with this λ</p>
       ${hTry(s, 'l', [0.1, 10, 1000], (o) => `λ = ${many(o)}`, 'Let the curve bend less.')}
       ${card(1, 'c1', 'The readings and the curve', `${svg(170, `${fr('reading →', '°C')}${hPath(f.map((v, i) => [X(i), Y(v)]), '#fff', 2.2)}${y.map((v, i) => hDot(X(i), Y(v), HUE.c1, 3.6)).join('')}`)}<p>${s.l < 1 ? 'With a tiny λ, the curve chases almost every reading.' : s.l > 100 ? 'With a huge λ, the curve is nearly a straight line.' : 'This λ lets the curve follow the slow change and ignore the jumps.'}</p>`)}
@@ -243,6 +243,6 @@ V.rmt.how = {
       ${card(2, 'c2', 'A big random table', `<p>A 60 × 60 table has 60 stretch amounts. Scaled down by √60, random ones fill a dome from −2 to 2.</p>${hBars(bins, { col: (k) => ((k / 4 - 3) >= 2 ? HUE.c3 : HUE.c2), lab: [[4, '−2'], [12, '0'], [20, '2']], extra: (bw, h, mx) => hPath(arr(81, (i) => { const x = -2 + i / 20; return [20 + (x + 3) * 4 * bw, h + 2 - ((15 * Math.sqrt(Math.max(0, 4 - x * x))) / (2 * Math.PI) / mx) * h]; }), '#fff', 1.6) })}<p>The white curve is Wigner’s semicircle. Its height in the middle:</p><p class="calc">√4 ÷ (2 × 3.14) = 0.32</p>`)}
       ${card(3, 'c3', 'Where the pattern lands', `<p>${s.t > 1 ? 'A pattern stronger than 1 pushes one stretch amount outside the dome:' : 'A pattern weaker than 1 can’t escape the dome; its stretch amount stays near the edge, at about 2.'}</p><p class="calc">${s.t > 1 ? `${s.t} + 1 ÷ ${s.t} = ${paint('c3', f2(out))}` : 'edge: 2'}</p><p>In this table: largest ${f2(top)}, next ${f2(next)}.</p>`)}
       ${card(4, 'c4', 'Why the dome helps', `<p>Because random tables fill the dome so reliably, a stretch amount beyond 2 is a sign of a real pattern, such as stocks that move together or genes that switch on together.</p>`)}
-      ${card(5, '', 'A hard limit', `<p>Below strength 1, no method can find the pattern from the table alone, however clever. Above it, the pattern’s stretch amount escapes, and how far it escapes says how strong the pattern is.</p>`)}`;
+      ${card(5, '', 'A hard limit', `<p>Below strength 1, the largest value no longer reveals the pattern. Above it, the pattern’s stretch amount escapes, and how far it escapes says how strong the pattern is.</p>`)}`;
   },
 };

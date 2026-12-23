@@ -24,13 +24,13 @@ const WORDS = {
 };
 
 // Where a broad word should lead first.
-const FIRST = { regression: 'linreg', bayesian: 'bayesthm', bayes: 'bayesthm', spatial: 'points', probability: 'distribution', average: 'center', median: 'center', variance: 'sd', correlation: 'correlation', bias: 'sample', 't test': 'compare', 'hot spot': 'local', hotspot: 'local', causation: 'dag', neighbors: 'neigh', percentile: 'pct', odds: 'odds', risk: 'risk', forecast: 'forecast', residuals: 'resid', interaction: 'interact' };
+const FIRST = { regression: 'linreg', bayesian: 'bayesthm', bayes: 'bayesthm', spatial: 'points', probability: 'distribution', average: 'center', median: 'center', mean: 'center', means: 'center', variance: 'sd', correlation: 'correlation', bias: 'sample', 't test': 'compare', 'hot spot': 'local', hotspot: 'local', causation: 'dag', neighbors: 'neigh', percentile: 'pct', odds: 'odds', risk: 'risk', forecast: 'forecast', residuals: 'resid', interaction: 'interact' };
 const norm = (s) => s.toLowerCase().replace(/[’'‘]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const SKIP = new Set('a an the of is are what how do does i in to and for my why explain show me mean'.split(' '));
+const SKIP = new Set('a an the of is are what how do does i in to and for my why explain show me'.split(' '));
 const LIST = MAP.flatMap(([q, , l]) => l.map((k) => { const name = V[k].name; return { id: k, name, q, full: norm(name), words: norm(`${name} ${WORDS[k] || ''}`).split(' ') }; }));
 function find(s) {
   const n = norm(s), w = n.split(' ').filter((x) => x && !SKIP.has(x)); if (!w.length) return [];
-  return LIST.map((e) => { let c = e.full === w.join(' ') || e.full === n ? 9 : e.full.startsWith(n) ? 5 : 0; for (const x of w) c += e.words.includes(x) ? 3 : x.length > 2 && e.words.some((y) => y.startsWith(x)) ? 2 : 0; if (c && FIRST[w.join(' ')] === e.id) c += 9; return { e, c }; })
+  return LIST.map((e) => { let c = e.full === n ? 40 : e.full === w.join(' ') ? 30 : e.full.startsWith(n) ? 12 : 0; for (const x of w) c += e.words.includes(x) ? 3 : x.length > 2 && e.words.some((y) => y.startsWith(x)) ? 2 : 0; if (c && FIRST[w.join(' ')] === e.id) c += 9; return { e, c }; })
     .filter((o) => o.c >= 2).sort((a, b) => b.c - a.c).slice(0, 5).map((o) => o.e);
 }
 
@@ -42,15 +42,17 @@ let ref = false; try { ref = localStorage.getItem('mode') === 'reference'; } cat
 function mode(r) {
   ref = r; try { localStorage.setItem('mode', r ? 'reference' : 'guided'); } catch {}
   document.body.classList.toggle('ref', r); $('guided').setAttribute('aria-pressed', !r); $('reference').setAttribute('aria-pressed', r); $('modeNote').textContent = r ? 'Every page opens with the full explanation and the math.' : 'Every page starts with a picture and a few short steps.';
-  const d = [...$('rest').querySelectorAll('details')]; r ? $('rest').prepend(...d) : $('rest').append(...d); $('rest').append($('turn')); $('turn').hidden = !r;
+  const d = [...$('rest').querySelectorAll(':scope > details')]; r ? $('rest').prepend(...d) : $('rest').append(...d); $('rest').append($('quiz'), $('turn')); $('turn').hidden = !r;
 }
 $('guided').onclick = () => { mode(false); if (cur) go(cur.id, false); }; $('reference').onclick = () => { mode(true); if (cur) go(cur.id, false); };
 const ORDER = MAP.flatMap((c) => c[2]);
 function go(id, push = true) {
+  if (typeof howShut === 'function') howShut(); // a walkthrough never stays open over another page
   const v = V[id]; cur = null; live = null; over = () => {}; shown = N; blind = hold = false; own.fill(0); zoomT = null; mine = 0;
   cv.onpointerdown = cv.onpointermove = cv.onpointerup = cv.onpointercancel = null; cv.style.touchAction = 'pan-y';
-  $('ctl').replaceChildren(); say(''); $('kernel').textContent = v.kernel; $('key').textContent = v.key; $('math').textContent = v.math; $('how').hidden = !v.how; $('math').parentElement.after($('how')); cv.setAttribute('aria-label', v.key);
-  document.querySelectorAll('details').forEach((d) => { d.open = ref; });
+  $('ctl').replaceChildren(); say(''); $('kernel').textContent = v.kernel; $('key').textContent = v.key; $('math').textContent = v.math; { const s = SOURCES[id] || []; $('src').hidden = !s.length; $('src').replaceChildren(); if (s.length) { const h = document.createElement('h3'), o = document.createElement('ol'); h.textContent = 'Sources'; for (const [t, u] of s) { const li = document.createElement('li'); li.append(t + ' '); if (u) { const a = document.createElement('a'); a.href = u; a.textContent = u.replace(/^https:\/\//, ''); a.target = '_blank'; a.rel = 'noopener'; li.append(a); } o.append(li); } $('src').append(h, o); } }
+  { const q = QUIZ[id] || []; $('quiz').hidden = !q.length; $('qs').replaceChildren(...q.map(([a, b]) => { const d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('p'); d.className = 'qz'; s.textContent = a; p.textContent = b; d.append(s, p); return d; })); } $('how').hidden = !v.how; $('math').parentElement.before($('how')); cv.setAttribute('aria-label', v.key);
+  document.querySelectorAll('details:not(.qz)').forEach((d) => { d.open = ref; });
   $('beats').replaceChildren(...v.beats.map(([text, a]) => { const b = el('button', text); b.setAttribute('aria-pressed', false); b.onclick = () => { blind = hold = false; act(a); mark(b); toTop(); }; return b; }));
   $('doors').replaceChildren(...v.doors.map(([text, d]) => { const b = el('button'); b.append(el('span', text), el('b', V[d].name)); b.onclick = () => go(d); return b; }));
   v.id = id; v.draw = v.start(); cur = v; { const at = ORDER.indexOf(id); $('turn').replaceChildren(...[[at - 1, 'Previous'], [at + 1, 'Next']].filter(([k]) => ORDER[k]).map(([k, t]) => { const b = el('button'); b.append(el('span', t), el('b', V[ORDER[k]].name)); b.onclick = () => go(ORDER[k]); return b; })); }
@@ -66,7 +68,7 @@ function step(n, focus) {
   $('dot').textContent = s.dot || STEPS[cur.id].dot; // before drawing, because a picture may replace it
   guiding = !last; shown = s.show || N; blind = !!s.blind; hold = !!s.hold; cur.pair?.(s.pair || null); cur.view?.(s.view || null); if (s.do != null) act(s.do); cur.draw(); mark(null);
   $('t').textContent = cur.name; $('t').className = last ? 'named' : 'quiet'; // the name is heard by screen readers, but seen only at the end
-  $('say').textContent = s.say; $('ask').textContent = s.ask || ''; $('ask').hidden = !s.ask; $('hint').textContent = s.hint || ''; $('hint').hidden = !s.hint; $('hint').className = last && cur.id === 'distribution' ? 'two' : '';
+  $('say').textContent = tidy(s.say); $('ask').textContent = s.ask || ''; $('ask').hidden = !s.ask; $('hint').textContent = tidy(s.hint || ''); $('hint').hidden = !s.hint; $('hint').className = last && cur.id === 'distribution' ? 'two' : '';
   $('steps').replaceChildren(...(last ? [] : [s.next].map((text) => { const b = el('button', text); b.onclick = () => { step(n + 1, true); toTop(); }; return b; })));
   $('dots').replaceChildren(...all.map((_, i) => { const b = el('button'); b.setAttribute('aria-label', `Step ${i + 1} of ${all.length}`); if (i === n) b.setAttribute('aria-current', 'step'); b.onclick = () => step(i); return b; }));
   $('open').hidden = $('rest').hidden = !last; $('tell').textContent = last ? (ref ? 'Show me step by step' : 'Start over') : ref ? 'Skip the steps' : 'Just tell me'; $('dots').hidden = ref && last; $('tell').onclick = () => step(last ? 0 : all.length - 1);

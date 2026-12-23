@@ -98,7 +98,7 @@ page('heavy', { name: 'Heavy tails',
     { say: 'Add up everyone’s height, then split the total into 1,400 dots.', do: 'Height', next: 'Do the same with income', hint: 'Each column is 4% of the people, with the tallest people on the left. Every column has nearly the same share.' },
     { say: 'With income, the top group on the left has a bigger share.', do: 'Income', next: 'Do the same with wealth', hint: 'Every column still has the same number of people. Only the money is uneven.' },
     { say: 'With wealth, the top group has more than half of the total.', do: 'Wealth', next: 'See what the shape is called', hint: 'Most of the columns on the right have almost nothing.' },
-    { say: 'With heavy tails, a few huge values make up most of the total. An average describes almost nobody.', do: 'Wealth', hint: 'Compare the three totals. Earthquake damage, book sales, and city sizes look more like wealth than height.' }],
+    { say: 'With heavy tails, a few huge values can be most of the total. An average may fit almost nobody.', do: 'Wealth', hint: 'Compare the three totals. Earthquake damage, book sales, and city sizes look more like wealth than height.' }],
   start() {
     let k = 'Wealth'; choose(['Height', 'Income', 'Wealth'], k, (t) => { k = t; }); const G = 25, share = { Height: arr(G, (i) => { let s = 0; for (let j = 0; j < 40; j++) s += 67 + 4 * QN(1 - (i + (j + 0.5) / 40) / G); return s; }) };
     for (const [n, a] of [['Income', 2.2], ['Wealth', 1.161]]) share[n] = arr(G, (i) => ((i + 1) / G) ** (1 - 1 / a) - (i / G) ** (1 - 1 / a));
@@ -112,7 +112,7 @@ page('evt', { name: 'Extreme value theory',
   key: 'Each dot is the wettest day out of a group of rainy days. Dots farther to the right had more rain. The rainfall is made up.',
   beats: [['One rainy day per dot. Most days have less than an inch.', 0], ['The wettest of 10 rainy days. The pile moves to the right.', 1], ['The wettest of 100 rainy days. The pile keeps nearly the same shape and moves farther to the right.', 2]],
   doors: [['Why are some extremes so huge?', 'heavy'], ['What shape do averages make?', 'clt'], ['How fast do rare events get rarer?', 'ld']],
-  math: 'If maxima of n independent draws can be rescaled to settle down at all, their limit is a generalized extreme value distribution, exp(−(1 + ξx)^(−1/ξ)) (Fisher–Tippett–Gnedenko). Exponential-type tails like these give the Gumbel case, ξ = 0, with F(x) = exp(−e^(−x)). A “100-year” storm has a 1% chance each year, so it has about a 63% chance of happening at least once in a century.',
+  math: 'If maxima of n independent draws can be rescaled to settle down at all, their limit is a generalized extreme value distribution, exp(−(1 + ξx)^(−1/ξ)) (Fisher–Tippett–Gnedenko). Exponential-type tails like these give the Gumbel case, ξ = 0, with F(x) = exp(−e^(−x)). A “100-year” storm has a 1% chance each year, so it has about a 63% chance of happening at least once in a century. Estimates beyond the years observed are very uncertain, and real rainfall often has a heavier tail (ξ > 0) than the Gumbel case, which makes the rarest storms worse than this picture suggests.',
   dot: 'One dot is the wettest day of a group', steps: [
     { say: 'Each dot is one rainy day. Heavier rain is farther right.', dot: 'One dot is one rainy day', do: 0, next: 'Keep the wettest of every 10 days', hint: 'Most rainy days bring less than an inch of rain.' },
     { say: 'Now each dot is the wettest of 10 rainy days.', do: 1, next: 'Keep the wettest of every 100 days', hint: 'Days with little rain are almost gone, and the pile moved to the right.' },
@@ -155,6 +155,6 @@ page('ld', { name: 'Large deviations',
     { say: 'The more you flip, the harder it is to stay far from half. The chance drops very quickly.', do: 3, hint: 'With 100 flips, only about 4 in 100,000 people would reach 70% heads. Move the slider to compare.' }],
   start() {
     const L = [10, 20, 40, 100]; let n = 100; slider((k) => `Flips per person: ${L[k]}`, 0, 3, 1, 3, (k) => { n = L[k]; cur.draw(); });
-    return () => { const w = binom(n, 0.5), f = pickBy(w), v = arr(N, (i) => f(EV[i]) / n), p = w.reduce((s, q, i) => s + (i / n >= 0.7 - 1e-9 ? q : 0), 0); stack(v.map((x, i) => 0.02 + 0.96 * (x + (EV2[i] - 0.5) / n)), (i) => (v[i] >= 0.7 - 1e-9 ? ROSE : TEAL)); V.ld.test = { n, p };
+    return () => { const w = binom(n, 0.5), f = pickBy(w), v = arr(N, (i) => f(EV[i]) / n), p = w.reduce((s, q, i) => s + (i / n >= 0.7 - 1e-9 ? q : 0), 0); stack(v.map((x, i) => 0.02 + 0.96 * (x + (0.6 * (EV2[i] - 0.5)) / n)), (i) => (v[i] >= 0.7 - 1e-9 ? ROSE : TEAL)); V.ld.test = { n, p };
       over = () => { base(); note('no heads', px(0), H - 8, 0.75); note('half', px(0.5), H - 8, 0.75); note('all heads', px(1), H - 8, 0.75); upright(0.02 + 0.96 * (0.7 - 0.5 / n), '70% heads'); }; const q = p * 100; say(`Chance of at least 70% heads: ${q > 1 ? `${q.toFixed(0)} in 100` : q > 0.1 ? `${(q * 10).toFixed(0)} in 1,000` : `${(p * 1e5).toFixed(0)} in 100,000`}.`); };
   } });
