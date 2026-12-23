@@ -56,7 +56,9 @@ function slider(label, min, max, step, val, f) {
 }
 const btn = (text, f, pressed) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => f(b); if (pressed != null) b.setAttribute('aria-pressed', pressed); $('ctl').append(b); return b; };
 /* Grammar for numbers filled into text: “an 8%”, “1 person”, “None of”. */
-const tidy = (t) => String(t).replace(/\b([Aa]) (?=8|11(?![\d.])|18(?![\d.])|1[18],\d)/g, '$1n ').replace(/(?<![\d.,−-])\b1 (people|tails|heads|tests|blocks|counties|trees|days)\b/g, (m, w) => `1 ${({ people: 'person', tails: 'tail', heads: 'head', tests: 'test', blocks: 'block', counties: 'county', trees: 'tree', days: 'day' })[w]}`).replace(/\bOnly 0 of\b/g, 'None of');
+/* Commas in counts of 1,000 or more, in text only (never inside a tag), leaving years ("in 1936") and decimals alone. */
+const commas = (t) => t.replace(/(<[^>]*>)|(?<![\d.,])\d{4,}(?!\d)/g, (m, tag, at, all) => { if (tag) return m; const y = +m; if (m.length === 4 && y >= 1800 && y < 2100 && /(?:\b(?:[Ii]n|since|by|until|from|year)|\() ?$/.test(all.slice(Math.max(0, at - 7), at))) return m; return m.replace(/\B(?=(\d{3})+$)/g, ','); });
+const tidy = (t) => commas(String(t)).replace(/\b([Aa]) (?=(?:<[^>]+>)*(?:8|11(?![\d.])|18(?![\d.])|1[18],\d))/g, '$1n ').replace(/(?<![\d.,−-])\b1 (people|tails|heads|tests|blocks|counties|trees|days)\b/g, (m, w) => `1 ${({ people: 'person', tails: 'tail', heads: 'head', tests: 'test', blocks: 'block', counties: 'county', trees: 'tree', days: 'day' })[w]}`).replace(/\bOnly 0 of\b/g, 'None of');
 /* Names the dot while a page shows real data, and gives the step’s own caption back afterward. */
 const realDot = (on, fallback) => { const e = $('dot'), t = 'One dot is one eruption'; if (on) e.textContent = t; else if (e.textContent === t) e.textContent = fallback; };
 const say = (t) => { t = tidy(t); if ($('read').textContent !== t) $('read').textContent = t; };

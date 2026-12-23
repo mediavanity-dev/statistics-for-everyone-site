@@ -16,27 +16,27 @@ page('pct', { name: 'Percentiles and box plots',
   math: 'The pth percentile is a value with p% of the data below it. For small samples the definitions differ slightly; Hyndman and Fan (1996) compare nine in common use. The quartiles Q₁, Q₂, and Q₃ are the 25th, 50th, and 75th percentiles, and the interquartile range is IQR = Q₃ − Q₁. In Tukey’s box plot (1977), the whiskers reach the most extreme values within 1.5 × IQR of the box, and values beyond are drawn one by one. For a normal distribution, about 0.7% of values fall beyond those limits. Unlike the mean, percentiles barely move when a few extreme values change.',
   dot: 'One dot is one child', steps: [
     { say: 'Each dot is one ten-year-old, placed by height.', view: 'plain', do: 90, next: 'Find the child in the middle', hint: 'Taller children are farther right. There are 1,400 children.' },
-    { say: 'Half the children are shorter than the median, and half are taller.', view: 'median', next: 'Split the children into four equal groups', get hint() { return `The median child is ${V.pct.test?.med} inches tall. Teal children are shorter, and pink children are taller.`; } },
-    { say: 'Each color is one quarter of the children, 350 in each.', view: 'quart', next: 'Draw the four groups as a box', get hint() { return `The lines mark where 25%, 50%, and 75% of the children are shorter. The middle half of the children are between ${V.pct.test?.q1} and ${V.pct.test?.q3} inches tall.`; } },
+    { say: 'Half the children are shorter than the median, and half are taller.', view: 'median', next: 'Split the children into four equal groups', get hint() { return `The median child is ${V.pct.test?.med} cm tall. Teal children are shorter, and pink children are taller.`; } },
+    { say: 'Each color is one quarter of the children, 350 in each.', view: 'quart', next: 'Draw the four groups as a box', get hint() { return `The lines mark where 25%, 50%, and 75% of the children are shorter. The middle half of the children are between ${V.pct.test?.q1} and ${V.pct.test?.q3} cm tall.`; } },
     { say: 'The box holds the middle half. The lines reach the usual range.', view: 'box', next: 'Find the 90th percentile', get hint() { return `The ${V.pct.test?.out} white dots beside the lines are unusually short or tall children. A box plot shows each of those children as a dot.`; } },
     { say: 'A percentile tells the share of people below a value. At the 90th, you’re above 90% of people.', do: 90, hint: 'Doctors use percentiles on growth charts. Move the slider to choose another percentile.' }],
   start() {
     let p = 90, view = null; V.pct.view = (v) => { view = v; };
-    const h = NZ.map((z) => 55 + 2.6 * z), o = arr(N, (i) => i).sort((a, b) => h[a] - h[b]), rank = new Float32Array(N); o.forEach((i, k) => { rank[i] = k; });
-    const at = (f) => h[o[Math.round(f * N)]], q1 = at(0.25), med = at(0.5), q3 = at(0.75), iqr = q3 - q1, lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr, out = h.filter((v) => v < lo || v > hi), wl = Math.min(...h.filter((v) => v >= lo)), wh = Math.max(...h.filter((v) => v <= hi)), S = (v) => (v - 45) / 20, f1 = (v) => v.toFixed(1);
+    const h = NZ.map((z) => 140 + 6.6 * z), o = arr(N, (i) => i).sort((a, b) => h[a] - h[b]), rank = new Float32Array(N); o.forEach((i, k) => { rank[i] = k; });
+    const at = (f) => h[o[Math.round(f * N)]], q1 = at(0.25), med = at(0.5), q3 = at(0.75), iqr = q3 - q1, lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr, out = h.filter((v) => v < lo || v > hi), wl = Math.min(...h.filter((v) => v >= lo)), wh = Math.max(...h.filter((v) => v <= hi)), S = (v) => (v - 114) / 51, f1 = (v) => v.toFixed(1);
     slider((v) => `Percentile: ${nth(v)}`, 1, 99, 1, p, (v) => { p = v; cur.draw(); });
     return () => { const cut = at(p / 100), below = h.filter((v) => v < cut).length, quarter = [0, 1, 2, 3].map((q) => o.filter((i) => Math.floor(rank[i] / 350) === q).length);
       V.pct.test = { p, cut, below, med: f1(med), q1: f1(q1), q3: f1(q3), out: out.length, quarter, lo, hi, n: h.filter((v) => v < lo || v > hi).length };
       stack(h.map(S), (i) => (view === 'plain' ? CREAM : view === 'median' ? (rank[i] < 700 ? TEAL : ROSE) : view ? ramp(Math.floor(rank[i] / 350) / 3) : rank[i] < below ? TEAL : ROSE));
       for (let i = 0; i < N; i++) TY[i] = H - 26 - (H - 26 - TY[i]) * 0.7; const yb = Math.max(52, (H - 26 - 0.7 * (H - 60)) * 0.5);
-      over = () => { base(); for (const t of [45, 50, 55, 60, 65]) note(`${t} in`, px(S(t)), H - 8, 0.75); if (view === 'plain') return;
+      over = () => { base(); for (const t of [120, 130, 140, 150, 160]) note(`${t} cm`, px(S(t)), H - 8, 0.75); if (view === 'plain') return;
         if (view === 'median') { upright(S(med), 'median', yb); return; }
         if (view === 'quart') { [[q1, '25%', yb], [med, '50%', yb - 20], [q3, '75%', yb]].forEach(([v, t, y]) => upright(S(v), t, y)); return; }
         const X0 = px(S(q1)), X1 = px(S(q3)), Y0 = view ? yb : yb - 26; g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(X0, Y0 - 11, X1 - X0, 22); line([[px(S(med)), Y0 - 11], [px(S(med)), Y0 + 11]], '#fff', 2.4, 1);
         line([[px(S(wl)), Y0], [X0, Y0]], '#fff', 1.6, 0.9); line([[X1, Y0], [px(S(wh)), Y0]], '#fff', 1.6, 0.9); for (const v of [wl, wh]) line([[px(S(v)), Y0 - 6], [px(S(v)), Y0 + 6]], '#fff', 1.6, 0.9);
         g.fillStyle = '#fff'; for (const v of out) { g.beginPath(); g.arc(px(S(v)), Y0, 3, 0, 6.3); g.fill(); }
         if (!view) upright(S(cut), `${nth(p)} percentile`, Y0 + 30); };
-      say(`The ${nth(p)} percentile is ${f1(cut)} inches. ${many(below)} of 1,400 children are shorter.`); };
+      say(`The ${nth(p)} percentile is ${f1(cut)} cm. ${many(below)} of 1,400 children are shorter.`); };
   } });
 
 page('odds', { name: 'Odds and probability',
@@ -124,24 +124,24 @@ page('interact', { name: 'Interactions',
   math: 'With x the fertilizer and w = 1 for watered plants, the model y = β₀ + β₁x + β₂w + β₃xw + ε gives a slope of β₁ for dry plants and β₁ + β₃ for watered plants; β₃ is the interaction. Leaving out the xw term forces the lines to be parallel. Whether an interaction exists can depend on the scale: lines that spread apart on one scale can be parallel on a log scale. Interactions are harder to estimate than single slopes, because each group has only part of the data.',
   dot: 'One dot is one plant', steps: [
     { say: 'Each dot is one tomato plant. Plants farther right got more fertilizer.', view: 'plain', do: 'One line', next: 'Draw a line through the plants', hint: 'Taller plants are farther up. The plants are made up.' },
-    { say: 'The line says fertilizer helps the plants grow a little.', view: 'line', do: 'One line', next: 'Color the plants by water', get hint() { return `Each spoonful of fertilizer goes with ${V.interact.test?.b.toFixed(1)} more inches of height.`; } },
+    { say: 'The line says fertilizer helps the plants grow a little.', view: 'line', do: 'One line', next: 'Color the plants by water', get hint() { return `Each spoonful of fertilizer goes with ${(V.interact.test?.b * 2.54).toFixed(1)} more centimeters of height.`; } },
     { say: 'Teal plants got plenty of water. Pink plants got little water.', do: 'One line', next: 'Give each color a line, with the same slope', hint: 'On the right, teal plants with lots of fertilizer are far above the pink plants.' },
     { say: 'Two lines with the same slope miss both colors.', do: 'Same slope', next: 'Give each color its own slope', hint: 'Teal plants climb faster than the teal line, and pink plants climb slower than the pink line.' },
-    { say: 'With water, fertilizer helps a lot. Without water, fertilizer barely helps.', do: 'Own slopes', next: 'Name the pattern', get hint() { return `Each spoonful adds ${V.interact.test?.bw.toFixed(1)} inches to watered plants, but only ${V.interact.test?.bd.toFixed(1)} inches to dry plants.`; } },
+    { say: 'With water, fertilizer helps a lot. Without water, fertilizer barely helps.', do: 'Own slopes', next: 'Name the pattern', get hint() { return `Each spoonful adds ${(V.interact.test?.bw * 2.54).toFixed(1)} cm to watered plants, but only ${(V.interact.test?.bd * 2.54).toFixed(1)} cm to dry plants.`; } },
     { say: 'An interaction means the gain from one thing depends on another. Give each group its own slope.', do: 'Own slopes', hint: 'Medicines can work this way too, helping some patients more than others. Tap the buttons to compare the three kinds of lines.' }],
   start() {
     let k = 'Own slopes', view = null; V.interact.view = (v) => { view = v; };
     const wet = arr(N, (i) => i % 2 === 0), x = arr(N, (i) => 10 * EV[i]), y = x.map((s, i) => (wet[i] ? 20 + 3 * s : 18 + 0.4 * s) + 4 * clamp(Z(), -2.5, 2.5)), I = arr(N, (i) => i);
     const fitOn = (J) => { const xs = J.map((i) => x[i]), ys = J.map((i) => y[i]), b = slope(xs, ys); return [mean(ys) - b * mean(xs), b]; }, one = fitOn(I), ow = fitOn(I.filter((i) => wet[i])), od = fitOn(I.filter((i) => !wet[i])), B = lsq(N, (i) => [1, x[i], wet[i] ? 1 : 0], y);
     /* Give or take: 1.96 standard errors of a slope, from the misses around its line and the spread of spoonfuls. */
-    const sxx = (J, m) => J.reduce((a, i) => a + (x[i] - m(i)) ** 2, 0), gtOf = (J, f, m, p) => (1.96 * Math.sqrt(J.reduce((a, i) => a + (y[i] - f(i)) ** 2, 0) / (J.length - p) / sxx(J, m))).toFixed(1), Jw = I.filter((i) => wet[i]), Jd = I.filter((i) => !wet[i]), mw = mean(Jw.map((i) => x[i])), md = mean(Jd.map((i) => x[i]));
+    const sxx = (J, m) => J.reduce((a, i) => a + (x[i] - m(i)) ** 2, 0), gtOf = (J, f, m, p) => (1.96 * Math.sqrt(J.reduce((a, i) => a + (y[i] - f(i)) ** 2, 0) / (J.length - p) / sxx(J, m)) * 2.54).toFixed(1), Jw = I.filter((i) => wet[i]), Jd = I.filter((i) => !wet[i]), mw = mean(Jw.map((i) => x[i])), md = mean(Jd.map((i) => x[i]));
     const gOne = gtOf(I, (i) => one[0] + one[1] * x[i], () => mean(x), 2), gSame = gtOf(I, (i) => B[0] + B[1] * x[i] + (wet[i] ? B[2] : 0), (i) => (wet[i] ? mw : md), 3), gW = gtOf(Jw, (i) => ow[0] + ow[1] * x[i], () => mw, 2), gD = gtOf(Jd, (i) => od[0] + od[1] * x[i], () => md, 2);
     choose(['One line', 'Same slope', 'Own slopes'], k, (t) => { k = t; }); const T = (v) => (v - 4) / 62, at = (s) => 0.02 + 0.096 * s;
     return () => { const gray = view === 'plain' || view === 'line'; for (let i = 0; i < N; i++) put(i, at(x[i]), T(y[i]), gray ? CREAM : wet[i] ? TEAL : ROSE);
       V.interact.test = { b: one[1], bw: ow[1], bd: od[1], same: B[1] };
       over = () => { ends('no fertilizer', '10 spoonfuls', 'taller', 'shorter'); if (view === 'plain') return; const L = ([a, b], c) => bold([0, 10].map((s) => [px(at(s)), py(T(a + b * s))]), c);
         if (k === 'One line' || gray) L(one, '#fff'); else if (k === 'Same slope') { L([B[0] + B[2], B[1]], '#5cded6'); L([B[0], B[1]], '#ff86a6'); } else { L(ow, '#5cded6'); L(od, '#ff86a6'); } };
-      say(k === 'One line' ? `One line: each spoonful adds ${one[1].toFixed(1)} inches, give or take ${gOne}.` : k === 'Same slope' ? `Same slope for both colors: ${B[1].toFixed(1)} inches a spoonful, give or take ${gSame}.` : `Teal: ${ow[1].toFixed(1)} inches a spoonful, give or take ${gW}. Pink: ${od[1].toFixed(1)}, give or take ${gD}.`); };
+      say(k === 'One line' ? `One line: each spoonful adds ${(one[1] * 2.54).toFixed(1)} cm, give or take ${gOne}.` : k === 'Same slope' ? `Same slope for both colors: ${(B[1] * 2.54).toFixed(1)} cm a spoonful, give or take ${gSame}.` : `Teal: ${(ow[1] * 2.54).toFixed(1)} cm a spoonful, give or take ${gW}. Pink: ${(od[1] * 2.54).toFixed(1)}, give or take ${gD}.`); };
   } });
 
 page('season', { name: 'Seasonality',
@@ -170,7 +170,7 @@ page('season', { name: 'Seasonality',
   } });
 
 page('forecast', { name: 'Forecasts and their ranges',
-  kernel: 'Nobody can say exactly how high a lake will be in a month. Rain might come, or a dry spell. But you can imagine many possible futures and see where most of those futures end. Tomorrow’s level is almost certain, because one day changes little. A month out, many levels are possible. An honest forecast shows that range, and the range grows the farther ahead you look.',
+  kernel: 'Nobody can say exactly how high a lake will be in a month. Rain might come, or a dry spell. But you can imagine many possible futures and see where most of those futures end. Tomorrow’s level can be guessed closely, because one day changes little. A month out, many levels are possible. An honest forecast shows that range, and the range grows the farther ahead you look.',
   key: 'The white line on the left is the lake’s level over the last 60 days. Each colored line on the right is one possible future, and each dot is one day of that future. Higher means more water than usual. The band holds 90% of possible futures. The lake is made up.',
   beats: [['One day ahead. The band is narrow.', 1], ['Ten days ahead. The band is almost three times as wide.', 10], ['Fifty days ahead. The band has nearly stopped widening, because the lake drifts back toward the usual level.', 50]],
   doors: [['Why does the band stop widening?', 'ou'], ['What if nothing pulls the level back?', 'walk'], ['How is a range for an average made?', 'interval']],

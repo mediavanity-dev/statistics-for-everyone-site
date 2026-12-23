@@ -22,7 +22,7 @@ const disc = (ids, x, y, gap, color) => ids.forEach((i, k) => { const r = gap * 
 const slope = (x, y) => { const a = mean(x), b = mean(y); let s = 0, t = 0; x.forEach((v, i) => { s += (v - a) * (y[i] - b); t += (v - a) ** 2; }); return s / t; };
 const spreadOf = (x) => { const a = mean(x); return Math.sqrt(mean(x.map((v) => (v - a) ** 2))); };
 const corr = (x, y) => (slope(x, y) * spreadOf(x)) / spreadOf(y);
-const minus = (t) => String(t).replace('-', '−'), many = (n) => n.toLocaleString('en-US');
+const minus = (t) => String(t).replace(/^-(?=0(?:\.0+)?$)/, '').replace('-', '−'), /* −0.00 reads as 0.00 */ many = (n) => n.toLocaleString('en-US');
 
 page('lln', { name: 'Law of large numbers',
   kernel: 'Roll a die a few times, and the average of your rolls could be almost anything from 1 to 6. Keep rolling, and the average settles near 3.5. A streak of low rolls is not paid back with high rolls later. The streak simply matters less and less as more rolls are added.',
@@ -110,18 +110,18 @@ page('heavy', { name: 'Heavy tails',
 page('evt', { name: 'Extreme value theory',
   kernel: 'Most rainy days bring a little rain. But a city builds its drains for the worst day, not the average day. So take the wettest day out of each year, and pile up only those days. The wettest days make a shape of their own, and that shape helps you estimate storms worse than any you’ve seen.',
   key: 'Each dot is the wettest day out of a group of rainy days. Dots farther to the right had more rain. The rainfall is made up.',
-  beats: [['One rainy day per dot. Most days have less than an inch.', 0], ['The wettest of 10 rainy days. The pile moves to the right.', 1], ['The wettest of 100 rainy days. The pile keeps nearly the same shape and moves farther to the right.', 2]],
+  beats: [['One rainy day per dot. Most days have less than 25 mm.', 0], ['The wettest of 10 rainy days. The pile moves to the right.', 1], ['The wettest of 100 rainy days. The pile keeps nearly the same shape and moves farther to the right.', 2]],
   doors: [['Why are some extremes so huge?', 'heavy'], ['What shape do averages make?', 'clt'], ['How fast do rare events get rarer?', 'ld']],
   math: 'If maxima of n independent draws can be rescaled to settle down at all, their limit is a generalized extreme value distribution, exp(−(1 + ξx)^(−1/ξ)) (Fisher–Tippett–Gnedenko). Exponential-type tails like these give the Gumbel case, ξ = 0, with F(x) = exp(−e^(−x)). A “100-year” storm has a 1% chance each year, so it has about a 63% chance of happening at least once in a century. Estimates beyond the years observed are very uncertain, and real rainfall often has a heavier tail (ξ > 0) than the Gumbel case, which makes the rarest storms worse than this picture suggests.',
   dot: 'One dot is the wettest day of a group', steps: [
-    { say: 'Each dot is one rainy day. Heavier rain is farther right.', dot: 'One dot is one rainy day', do: 0, next: 'Keep the wettest of every 10 days', hint: 'Most rainy days bring less than an inch of rain.' },
+    { say: 'Each dot is one rainy day. Heavier rain is farther right.', dot: 'One dot is one rainy day', do: 0, next: 'Keep the wettest of every 10 days', hint: 'Most rainy days bring less than 25 mm of rain, about an inch.' },
     { say: 'Now each dot is the wettest of 10 rainy days.', do: 1, next: 'Keep the wettest of every 100 days', hint: 'Days with little rain are almost gone, and the pile moved to the right.' },
     { say: 'Now each dot is the wettest of 100 rainy days.', do: 2, next: 'Trace the shape', hint: 'The pile moved right again, but the shape barely changed.' },
     { say: 'The biggest values have their own shape. The shape helps you plan for storms nobody has seen.', do: 2, hint: 'The long side on the right matters most to people who build drains, dams, and bridges.' }],
   start() {
     const L = [1, 10, 100, 1000]; let n = 100; slider((k) => (k ? `Each dot is the wettest of ${many(L[k])} rainy days` : 'Each dot is one rainy day'), 0, 3, 1, 2, (k) => { n = L[k]; cur.draw(); }); const M = 0.45, S = (v) => 0.02 + v / 6.4;
     return () => { const v = arr(N, (i) => -M * Math.log(1 - EV[i] ** (1 / n))), h = stack(v.map(S), (i) => ramp(v[i] / 4.5)), f = (x) => { const t = Math.max(0, (x - 0.02) * 6.4) / M; return x < 0.02 ? 0 : (6.4 / M) * n * Math.exp(-t) * (1 - Math.exp(-t)) ** (n - 1); };
-      over = () => { base(); for (const i of [0, 2, 4, 6]) note(i ? `${i} in.` : '0', px(S(i)), H - 8, 0.75); if (!guiding) curve(f, h); }; const s = [...v].sort((a, b) => a - b); V.evt.test = { n, mid: s[700], inch: v.filter((x) => x < 1).length / N }; say(`Half of the dots are above ${s[700].toFixed(1)} inches. The largest dot is ${s[N - 1].toFixed(1)} inches.`); };
+      over = () => { base(); for (const i of [0, 50, 100, 150]) note(i ? `${i} mm` : '0', px(S(i / 25.4)), H - 8, 0.75); if (!guiding) curve(f, h); }; const s = [...v].sort((a, b) => a - b); V.evt.test = { n, mid: s[700], inch: v.filter((x) => x < 1).length / N }; say(`Half of the dots are above ${Math.round(s[700] * 25.4)} mm. The largest dot is ${Math.round(s[N - 1] * 25.4)} mm.`); }; // the rain is drawn in inches and told in mm, as in the walkthrough
   } });
 
 page('copula', { name: 'Copulas',

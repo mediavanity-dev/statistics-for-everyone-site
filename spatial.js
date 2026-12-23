@@ -114,14 +114,14 @@ V.krige = { name: 'Kriging',
     return () => {
       const val = s.map((q) => true_(...q)), n = s.length, k = (h) => { const t = (4.74 * h * 60) / reach; return (1 + t) * Math.exp(-t); }, dist = (p, q) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * a);
       const gauge = (x, y, i, R) => { g.fillStyle = `rgb(${tint(val[i]).map((c) => c | 0)})`; g.beginPath(); g.arc(x, y, R, 0, 6.3); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.stroke(); };
-      if (view === 'gauges') { zoomT = 2.4; for (let i = 0; i < N; i++) put(i, ...s[i % n], tint(val[i % n])); over = () => s.forEach((q, i) => { gauge(X[i], Y[i], i, 5.5); note(val[i].toFixed(1), X[i], Y[i] - 11, 0.95 * A[i]); }); say(''); return; }
+      if (view === 'gauges') { zoomT = 2.4; for (let i = 0; i < N; i++) put(i, ...s[i % n], tint(val[i % n])); over = () => s.forEach((q, i) => { gauge(X[i], Y[i], i, 5.5); note(Math.round(val[i] * 25.4) + '', X[i], Y[i] - 11, 0.95 * A[i]); }); say(''); return; }
       /* Ordinary kriging: invert the covariances once, then weigh the gauges for every spot. */
       const inv = invert(arr(n + 1, (i) => arr(n + 1, (j) => (i < n && j < n ? k(dist(s[i], s[j])) + (i === j ? 1e-5 : 0) : i === n && j === n ? 0 : 1)))), L = lattice(); fill(L); let off = 0, top = 0;
       const err = new Float32Array(N), guess = new Float32Array(N); let sums = 0;
       for (let i = 0; i < N; i++) { const p = cell(i, L), c = [...s.map((q) => k(dist(p, q))), 1], w = inv.map((r) => r.reduce((t, v, j) => t + v * c[j], 0)); let gs = 0, sum = 0, vr = 1 - w[n]; for (let j = 0; j < n; j++) { gs += w[j] * val[j]; sum += w[j]; vr -= w[j] * c[j]; } sums = Math.max(sums, Math.abs(sum - 1)); guess[i] = gs; err[i] = Math.sqrt(Math.max(0, vr)); top = Math.max(top, err[i]); off += Math.abs(gs - true_(...p)) / N; }
       for (let i = 0; i < N; i++) put(i, ...cell(i, L), sure ? mix(tint(guess[i]), [20, 14, 28], clamp((err[i] - 0.05) / 0.45)) : tint(guess[i]));
       over = () => { s.forEach((q, i) => gauge(px(q[0]), py(q[1]), i, 5.5)); }; V.krige.test = { off, n, sums, at: s.map((q) => { const c = [...s.map((o) => k(dist(q, o))), 1], w = inv.map((r) => r.reduce((t, v, j) => t + v * c[j], 0)); return w.slice(0, n).reduce((t, v, j) => t + v * val[j], 0); }).map((v, i) => Math.abs(v - val[i])), top };
-      say(`${n} gauges. On average, the guesses are ${off.toFixed(2)} inches away from the real rain.`);
+      say(`${n} gauges. On average, the guesses are ${(off * 25.4).toFixed(1)} mm away from the real rain.`);
     };
   } };
 
@@ -149,7 +149,7 @@ Object.assign(STEPS, {
     { say: 'Now the cat wins three districts, with only 40% of the votes.', do: 'Mixed', next: 'See what the lines did', hint: 'Two districts on the right are packed with dog voters. Every district still has about the same number of people.' },
     { say: 'Grouping a map into areas can change the answer, even when the data underneath stay the same.', do: 'Mixed', hint: 'Lines matter for more than votes. Average income by county and test scores by zip code can change the same way.' }] },
   krige: { dot: 'One dot is a guess for one spot', steps: [
-    { say: 'These 25 gauges measured the rain. What about everywhere else?', dot: 'One dot is one rain gauge', do: 36, view: 'gauges', show: 25, next: 'Guess the rain at every spot', hint: 'Each number is inches of rain. Pink gauges got more rain, and teal gauges got less.' },
+    { say: 'These 25 gauges measured the rain. What about everywhere else?', dot: 'One dot is one rain gauge', do: 36, view: 'gauges', show: 25, next: 'Guess the rain at every spot', hint: 'Each number is millimeters of rain. Pink gauges got more rain, and teal gauges got less.' },
     { say: 'Now every spot has a guess, based mostly on the closest gauges.', do: 36, view: 'guess', next: 'Show how sure each guess is', hint: 'The circles with white edges are the gauges. Every other dot is a guess.' },
     { say: 'Dark spots are far from every gauge, so those guesses are unsure.', do: 36, view: 'sure', next: 'Add your own gauges', hint: 'Bright spots are close to a gauge, so those guesses are more likely to be right.' },
     { say: 'Kriging guesses the places nobody measured, and shows how sure each guess is.', do: 36, view: 'sure', hint: 'Tap a dark place in the picture to add a gauge there. The spots around the new gauge get brighter.' }] },

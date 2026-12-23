@@ -170,7 +170,7 @@ V.multi.how = {
       ${hTry(s, 'm', [1, 5, 20, 60], (o) => `${o} test${o > 1 ? 's' : ''}`, 'Try more tests.')}
       ${card(1, 'c2', 'One test', `<p>A test uses a 5% cutoff: a useless vitamin passes it by luck 5% of the time, and stays quiet 95% of the time.</p><p class="calc">1 − 0.05 = ${paint('c2', '0.95')}</p>`)}
       ${card(2, 'c1', `All ${m} quiet`, `<p>For every test to stay quiet, multiply 0.95 by itself ${m} time${m > 1 ? 's' : ''}:</p><p class="calc">0.95 to the power ${m} is ${paint('c1', none)}</p>`)}
-      ${card(3, 'c3', 'At least one false alarm', `<p class="calc">1 − ${none} = ${paint('c3', any)}</p>${hGrid(N, (i) => (hit[i] ? HUE.c3 : DIM))}<p>Each square is one scientist with ${m} useless vitamins. Pink scientists found a “discovery”: ${many(share)} of 1,400.</p>`)}
+      ${card(3, 'c3', 'At least one false alarm', `<p class="calc">1 − ${none} = ${paint('c3', any)}</p>${hGrid(N, (i) => (hit[i] ? HUE.c3 : DIM))}<p>Each square is one scientist with ${m} useless vitamin${m === 1 ? '' : 's'}. Pink scientists found a “discovery”: ${many(share)} of 1,400.</p>`)}
       ${card(4, 'c4', 'Demand stronger evidence', `<p>The Bonferroni correction divides the cutoff by the number of tests:</p><p class="calc">0.05 ÷ ${m} = ${cutS}<br>1 − ${noneB} = ${paint('c4', anyB)}</p><p>Now only ${Math.round(100 * anyB)}% of scientists get a false alarm. The price: a vitamin that really works must show much stronger evidence to be found.</p>`)}
       ${card(5, '', 'Ask how many', `<p>When someone reports one surprising result, ask how many things were tested, including the ones that went unreported. Testing many and reporting the winners is how luck becomes a headline.</p>`)}`;
   },

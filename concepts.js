@@ -57,7 +57,7 @@ V.clt = { name: 'Central limit theorem',
       const first = arr(N, (i) => inv(d[i * M])), v = arr(N, (i) => { let s = 0; for (let k = 0; k < n; k++) s += inv(d[i * M + k]); return s / n; }), h = stack(v, (i) => ramp(first[i]));
       const p = shape.map((_, i) => cdf[i] - (i ? cdf[i - 1] : 0)), m = p.reduce((s, q, i) => s + (q * (i + 0.5)) / B, 0), sd = Math.sqrt(p.reduce((s, q, i) => s + q * ((i + 0.5) / B - m) ** 2, 0) + 1 / (12 * B * B));
       over = pair ? () => { scale(); merge(); } : n > 3 ? () => { scale(); if (n > 5 || !guiding) curve(bell(m, sd / Math.sqrt(n)), h); } : scale; if (!guiding) $('dot').textContent = n === 1 ? 'One dot is one person’s rating' : `One dot is the average of ${n} ratings`; const a = mean(v); V.clt.test = { sd: Math.sqrt(mean(v.map((x) => (x - a) ** 2))), want: sd / Math.sqrt(n) };
-      say(n > 3 ? 'The white line is the bell curve that the theorem predicts.' : n === 1 ? 'Each dot is one person’s rating. Move the slider to average more ratings.' : '');
+      say(n > 3 ? 'The white line is the bell curve that the theorem predicts.' : n === 1 ? 'Each dot is one person’s rating. Move the slider to average more ratings.' : `Each dot is an average of ${n} ratings. Averages already bunch nearer the middle.`);
     };
   } };
 
