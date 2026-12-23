@@ -1,6 +1,9 @@
 // Sources under The math: the papers a page's math note names or rests on. Every DOI here was checked against Crossref on 2026-12-23.
 const srcDoi = (doi) => `https://doi.org/${doi}`;
+const FAITHFUL_SRC = [['Old Faithful data: the R dataset “faithful” (272 eruptions), from Härdle, W. (1991). Smoothing Techniques with Implementation in S. Springer. Copy used:', 'https://vincentarelbundock.github.io/Rdatasets/csv/datasets/faithful.csv'], ['Azzalini, A. & Bowman, A. W. (1990). A look at some data on the Old Faithful geyser. Applied Statistics.', srcDoi('10.2307/2347385')]];
 const SOURCES = {
+  correlation: FAITHFUL_SRC,
+  linreg: FAITHFUL_SRC,
   shrink: [['Efron, B. & Morris, C. (1977). Stein’s paradox in statistics. Scientific American.', srcDoi('10.1038/scientificamerican0577-119')]],
   pca: [['Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. Philosophical Magazine.', srcDoi('10.1080/14786440109462720')], ['Eckart, C. & Young, G. (1936). The approximation of one matrix by another of lower rank. Psychometrika.', srcDoi('10.1007/BF02288367')]],
   mcmc: [['Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H. & Teller, E. (1953). Equation of state calculations by fast computing machines. Journal of Chemical Physics.', srcDoi('10.1063/1.1699114')], ['Hastings, W. K. (1970). Monte Carlo sampling methods using Markov chains and their applications. Biometrika.', srcDoi('10.1093/biomet/57.1.97')]],
