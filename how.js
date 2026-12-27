@@ -20,7 +20,7 @@ V.interval.how = {
   title: (s) => `How the ${s.pc}% range is worked out`,
   start: () => ({ n: 40, pc: V.interval.test.pc }),
   render(s) {
-    const r = V.interval.test.first, m = mean(r), sd = Math.sqrt(r.reduce((a, v) => a + (v - m) ** 2, 0) / (r.length - 1)), Zs = { 50: 0.674, 80: 1.282, 90: 1.645, 95: 1.96, 99: 2.576 }, zN = Zs[s.pc], z = { 10: { 50: 0.703, 80: 1.383, 90: 1.833, 95: 2.262, 99: 3.25 }, 40: { 50: 0.681, 80: 1.304, 90: 1.685, 95: 2.023, 99: 2.708 }, 160: { 50: 0.676, 80: 1.287, 90: 1.654, 95: 1.975, 99: 2.607 } }[s.n][s.pc], root = Math.sqrt(s.n), se = r1(r1(sd) / root), reach = r1(z * se), lo = r1(m) - reach, hi = r1(m) + reach, exLo = m - (z * sd) / root, exHi = m + (z * sd) / root, a0 = Math.max(0, Math.min(m - 35, 30)), b0 = Math.min(100, a0 + 70), X = (v) => 20 + (300 * (clamp(v, a0, b0) - a0)) / (b0 - a0), same = s.n === 40;
+    const r = V.interval.test.first, m = mean(r), sd = Math.sqrt(r.reduce((a, v) => a + (v - m) ** 2, 0) / (r.length - 1)), Zs = { 50: 0.674, 80: 1.282, 90: 1.645, 95: 1.96, 99: 2.576 }, zN = Zs[s.pc], T = { 10: { 50: 0.703, 80: 1.383, 90: 1.833, 95: 2.262, 99: 3.25 }, 40: { 50: 0.681, 80: 1.304, 90: 1.685, 95: 2.023, 99: 2.708 }, 160: { 50: 0.676, 80: 1.287, 90: 1.654, 95: 1.975, 99: 2.607 } }, z = T[s.n][s.pc], root = Math.sqrt(s.n), se = r1(r1(sd) / root), reach = r1(z * se), lo = r1(m) - reach, hi = r1(m) + reach, exLo = m - (z * sd) / root, exHi = m + (z * sd) / root, a0 = Math.max(0, Math.min(m - 35, 30)), b0 = Math.min(100, a0 + 70), X = (v) => 20 + (300 * (clamp(v, a0, b0) - a0)) / (b0 - a0), same = s.n === 40;
     const pick = (key, opts, fmt) => choices(s, key, opts, fmt);
     const bell = (() => { const U0 = (u) => 170 + u * 44, Y0 = (u) => 96 - 74 * Math.exp((-u * u) / 2), pts = (a, b) => arr(81, (i) => { const u = a + ((b - a) * i) / 80; return `${U0(u).toFixed(1)} ${Y0(u).toFixed(1)}`; });
       return `<path d="M${U0(-zN)} 96L${pts(-zN, zN).join('L')}L${U0(zN)} 96Z" fill="${HUE.c4}" opacity="0.4"/><path d="M${pts(-3.6, 3.6).join('L')}" fill="none" stroke="#f6eef3" stroke-width="2"/><path d="M${U0(-3.6)} 96H${U0(3.6)}" stroke="#85748f"/>`
@@ -44,7 +44,7 @@ V.interval.how = {
       <section class="card c5" id="h-c5"><h3>5 · The range</h3><p>Go ${f1(reach)} below and above the average.</p><p class="calc"><span class="c1">${f1(m)}</span> − ${f1(reach)} = ${f1(lo)} and <span class="c1">${f1(m)}</span> + ${f1(reach)} = ${f1(hi)}</p>
         ${svg(74, `<rect x="${X(lo)}" y="22" width="${Math.max(3, X(hi) - X(lo))}" height="12" rx="6" fill="${HUE.c4}" opacity="0.85"/><path d="M${X(m)} 14V42" stroke="${HUE.c1}" stroke-width="2.6"/><text x="${X(lo) - 4}" y="14" fill="#f6eef3" text-anchor="end" font-size="13">${f1(lo)}</text><text x="${X(hi) + 4}" y="14" fill="#f6eef3" font-size="13">${f1(hi)}</text>${axis(X, 52)}`)}
         <p>The flip that makes the range work: if the average is within ${f1(reach)} of the truth, the truth is within ${f1(reach)} of the average. That happens for ${s.pc}% of groups of viewers, so ${s.pc}% of ranges built this way include the truth.</p>
-        ${same ? `<p>Rounded to whole numbers, the range is ${Math.round(exLo)} to ${Math.round(exHi)}, as on the page.</p>` : `<p>The page asked 40 viewers. With ${s.n}, the range would be ${f1(2 * reach)} points wide instead of ${f1(2 * r1(z * r1(r1(sd) / Math.sqrt(40))))}.</p>`}</section>`;
+        ${same ? `<p>Rounded to whole numbers, the range is ${Math.round(exLo)} to ${Math.round(exHi)}, as on the page.</p>` : `<p>The page asked 40 viewers. With ${s.n}, the range would be ${f1(2 * reach)} points wide instead of ${f1(2 * r1(T[40][s.pc] * r1(r1(sd) / Math.sqrt(40))))}.</p>`}</section>`;
   },
 };
 
@@ -165,7 +165,9 @@ function howShut() { if ($('howBox').hidden) return; $('howBox').hidden = true; 
 $('how').onclick = howOpen; $('howClose').onclick = howShut; $('howDone').onclick = howShut;
 $('howBox').addEventListener('click', (e) => { if (e.target === $('howBox')) return howShut(); const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.to) { $(`h-${b.dataset.to}`).scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); return; }
-  if (b.dataset.k) { const v = b.dataset.v; howState[b.dataset.k] = isNaN(+v) ? v : +v; const y = $('howBox').querySelector('.sheet').scrollTop; howDraw(); $('howBox').querySelector('.sheet').scrollTop = y; } });
+  if (b.dataset.k) { const v = b.dataset.v; howState[b.dataset.k] = isNaN(+v) ? v : +v; const y = $('howBox').querySelector('.sheet').scrollTop; howDraw(); $('howBox').querySelector('.sheet').scrollTop = y;
+    /* keep keyboard focus on the choice just made (the redraw replaced the button) */
+    $('howBody').querySelector(`button[data-k="${b.dataset.k}"][data-v="${CSS.escape(b.dataset.v)}"]`)?.focus({ preventScroll: true }); } });
 /* Escape closes; Tab and Shift+Tab stay inside the open dialog. */
 addEventListener('keydown', (e) => { if (e.key === 'Escape') howShut(); if (e.key !== 'Tab' || $('howBox').hidden) return; const f = [...$('howBox').querySelectorAll('button')], a = f[0], z = f[f.length - 1], at = document.activeElement;
   if (!$('howBox').contains(at)) { e.preventDefault(); a.focus(); } else if (e.shiftKey && at === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && at === z) { e.preventDefault(); a.focus(); } });

@@ -76,7 +76,7 @@ page('risk', { name: 'Relative and absolute risk',
     { say: 'The pill cut heart attacks in half. Headlines say “risk falls 50%.”', do: 4, next: 'Count the heart attacks the pill prevented', hint: 'Comparing as a fraction gives the relative risk: 14 heart attacks is half of 28.' },
     { say: 'The pill prevented 14 heart attacks in 700 people: 2 in 100.', do: 4, next: 'Try people at higher risk', hint: 'The risk fell from 4 in 100 to 2 in 100. So about 50 people take the pill for each heart attack it prevents.' },
     { say: 'At higher risk, the same half prevents many more heart attacks.', do: 30, next: 'Put the idea into words', hint: 'Without the pill, 210 people had a heart attack, and with the pill, 105. The pill prevented 105: 15 in 100.' },
-    { say: 'Relative risk divides one risk by the other. Absolute risk counts how many heart attacks are prevented.', do: 4, hint: 'Look for both numbers in a health headline. Move the slider to change the risk without the pill.' }],
+    { say: 'Relative risk divides one risk by the other. The absolute difference subtracts them.', do: 4, hint: 'Look for both numbers in a health headline. Move the slider to change the risk without the pill.' }],
   start() {
     let b = 4, view = null; V.risk.view = (v) => { view = v; };
     slider((v) => `Heart attacks without the pill: ${v} in 100`, 2, 40, 2, b, (v) => { b = v; cur.draw(); });
@@ -170,7 +170,7 @@ page('season', { name: 'Seasonality',
   } });
 
 page('forecast', { name: 'Forecasts and their ranges',
-  kernel: 'Nobody can say exactly how high a lake will be in a month. Rain might come, or a dry spell. But you can imagine many possible futures and see where most of those futures end. Tomorrow’s level can be guessed closely, because one day changes little. A month out, many levels are possible. An honest forecast shows that range, and the range grows the farther ahead you look.',
+  kernel: 'Nobody can say exactly how high a lake will be in a month. Rain might come, or a dry spell. But you can imagine many possible futures and see where most of those futures end. Tomorrow’s level can be guessed closely, because one day changes little. A month out, many levels are possible. An honest forecast shows that range. The range grows the farther ahead you look, at least at first; for a lake that drifts back toward its usual level, it levels off.',
   key: 'The white line on the left is the lake’s level over the last 60 days. Each colored line on the right is one possible future, and each dot is one day of that future. Higher means more water than usual. The band holds 90% of possible futures. The lake is made up.',
   beats: [['One day ahead. The band is narrow.', 1], ['Ten days ahead. The band is almost three times as wide.', 10], ['Fifty days ahead. The band has nearly stopped widening, because the lake drifts back toward the usual level.', 50]],
   doors: [['Why does the band stop widening?', 'ou'], ['What if nothing pulls the level back?', 'walk'], ['How is a range for an average made?', 'interval']],
@@ -210,7 +210,7 @@ page('change', { name: 'Changepoints',
     { say: 'Each dot is now a running total of differences from the average.', dot: 'One dot is a running total', view: 'avg', do: [0.8, 'Running total'], next: 'Find where the running total turns', hint: 'Heavier bags push the running total up, and lighter bags pull the running total down.' },
     { get say() { return `The running total turns at bag ${V.change.test?.found}. The machine changed there.`; }, dot: 'One dot is a running total', do: [0.8, 'Running total'], next: 'Try a machine that never changed', get hint() { return `Before the turn, most bags were heavier than average, so the running total climbed. The machine really changed after bag ${V.change.test?.c0}.`; } },
     { say: 'With no change, the running total still turns, but only a little.', dot: 'One dot is a running total', do: [0, 'Running total'], next: 'Put the idea into words', hint: 'A small turn can come from luck. Statisticians check whether a turn is bigger than luck usually makes, much as a p-value does.' },
-    { say: 'A changepoint is the moment a series shifts to a new usual level. Running totals help find the changepoint.', do: [0.8, 'The bags'], hint: 'Pink bags came after the turn. Move the slider to change how much lighter the bags became, or tap “New bags.”' }],
+    { say: 'A changepoint is the moment a series shifts to a new usual level. Running totals help find the changepoint.', do: [0.8, 'The bags'], hint: 'Pink bags were filled after the machine changed, and teal bags before. Move the slider to change how much lighter the bags became, or tap “New bags.”' }],
   start() {
     let d = 0.8, k = 'The bags', view = null, z, c0; V.change.view = (v) => { view = v; }; const roll = () => { z = arr(N, () => clamp(Z(), -2.8, 2.8)); c0 = 450 + Math.floor(500 * U()); }; roll();
     slider((v) => (v ? `After the change, bags are ${v.toFixed(1)} grams lighter` : 'The machine never changes'), 0, 1.6, 0.2, d, (v) => { d = +v.toFixed(1); cur.draw(); }); btn('New bags', () => { roll(); cur.draw(); }); choose(['The bags', 'Running total'], k, (t) => { k = t; });

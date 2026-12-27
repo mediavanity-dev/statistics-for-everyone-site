@@ -119,11 +119,11 @@ V.risk.how = {
   render(s) {
     const p0 = s.p, p1 = p0 / 2, arr2 = p0 - p1, nnt = r1(100 / arr2), mix = hMix(100, 13), g = (k) => hGrid(100, (i) => (mix[i] < k ? HUE.c3 : DIM), 20, 14);
     return `<p>Large trials have measured the long-run risks; here they are shown for 100 people without the pill and 100 with it. Each color is one step. Tap a number to jump to its step.</p>
-      ${hEq('relative:', ['c4', `${p1} ÷ ${p0}`, 'step 2', 2], ' absolute:', ['c3', `${p0} − ${p1}`, 'step 3', 3])}<p class="res">“Cuts heart attacks in half”, and <b>${arr2} in 100</b> heart attacks are prevented</p>
+      ${hEq('relative:', ['c4', `${p1} ÷ ${p0}`, 'step 2', 2], ' absolute:', ['c3', `${p0} − ${p1}`, 'step 3', 3])}<p class="res">“Cuts heart attacks in half”, and <b>${arr2} heart attacks are prevented</b> for every 100 people who take the pill</p>
       ${hTry(s, 'p', [4, 20, 40], (o) => `${o} in 100 at risk`, 'Try another starting risk.')}
       ${card(1, 'c1', 'Both groups', `<p>Without the pill, ${p0} people in 100 have a heart attack. With it, ${p1}.</p><div class="pair">${g(p0)}${g(p1)}</div><p>Pink squares had a heart attack: without the pill first, then with it.</p>`)}
       ${card(2, 'c4', 'Relative risk', `<p class="calc">${p1} ÷ ${p0} = ${paint('c4', '0.5')}<br>1 − 0.5 = 50% fewer</p><p>The relative risk is the risk with the pill divided by the risk without it: 0.5. The relative risk reduction is what that takes away: 50%. “Half” is true whatever the starting risk.</p>`)}
-      ${card(3, 'c3', 'Absolute risk', `<p class="calc">${p0}% − ${p1}% = ${paint('c3', `${arr2}%`)}</p><p>On balance, ${arr2} fewer people in 100 have a heart attack. A trial can’t tell which people the pill helped.</p>`)}
+      ${card(3, 'c3', 'Absolute risk reduction', `<p class="calc">${p0}% − ${p1}% = ${paint('c3', `${arr2}%`)}</p><p>On balance, ${arr2} fewer people in 100 have a heart attack. A trial can’t tell which people the pill helped.</p>`)}
       ${card(4, 'c2', 'Number needed to treat', `<p>How many people must take the pill to prevent one heart attack?</p><p class="calc">100 ÷ ${arr2} = ${paint('c2', f1(nnt))}</p>`)}
       ${card(5, '', 'Ask for both', `<p>The same “half” prevents ${arr2} heart attacks in 100 people here, but only 1 in 100 for people whose starting risk is 2 in 100. Reports of trials should give both numbers, and the same arithmetic applies to harms caused by a pill.</p>`)}`;
   },

@@ -1,7 +1,10 @@
-// Sources under The math: the papers a page's math note names or rests on. Every DOI here was checked against Crossref on 2026-12-23.
+// Sources under The math: the papers a page's math note names or rests on. Every DOI here was checked against Crossref on 2026-12-23 (sample and rtm on 2026-12-26).
 const srcDoi = (doi) => `https://doi.org/${doi}`;
 const FAITHFUL_SRC = [['Old Faithful data: the R dataset “faithful” (272 eruptions), from Härdle, W. (1991). Smoothing Techniques with Implementation in S. Springer. Copy used:', 'https://vincentarelbundock.github.io/Rdatasets/csv/datasets/faithful.csv'], ['Azzalini, A. & Bowman, A. W. (1990). A look at some data on the Old Faithful geyser. Applied Statistics.', srcDoi('10.2307/2347385')]];
 const SOURCES = {
+  sample: [['Squire, P. (1988). Why the 1936 Literary Digest poll failed. Public Opinion Quarterly.', srcDoi('10.1086/269085')]],
+  rtm: [['Galton, F. (1886). Regression towards mediocrity in hereditary stature. Journal of the Anthropological Institute of Great Britain and Ireland.', srcDoi('10.2307/2841583')]],
+  forecast: [['Britton, E., Fisher, P. & Whitley, J. (1998). The Inflation Report projections: understanding the fan chart. Bank of England Quarterly Bulletin.', 'https://www.bankofengland.co.uk/quarterly-bulletin/1998/q1/the-inflation-report-projections-understanding-the-fan-chart']],
   correlation: FAITHFUL_SRC,
   linreg: FAITHFUL_SRC,
   shrink: [['Efron, B. & Morris, C. (1977). Stein’s paradox in statistics. Scientific American.', srcDoi('10.1038/scientificamerican0577-119')]],

@@ -33,7 +33,7 @@ const STEPS = {
     { say: 'Taller people are farther right. Spicy food lovers are farther up.', view: 'food', do: 0, next: 'Compare height with weight', hint: 'A person’s height tells you nothing about how much that person likes spicy food.' },
     { say: 'Now heavier people are farther up. Taller people tend to weigh more.', view: 'weight', do: 0.5, next: 'Compare inches with centimeters', hint: 'The line shows the best guess of weight for each height. Most people are near the line, but not on it.' },
     { say: 'A height in inches tells you the height in centimeters exactly.', view: 'cm', do: 1, next: 'Turn these patterns into numbers', hint: 'Now every person is on the line.' },
-    { say: 'Correlation is a number from −1 to 1. The number shows how closely two things go together.', do: 0.5, hint: 'Height and spicy food: 0. Height and weight: about 0.5. Inches and centimeters: 1. Move the slider to see other correlations.' }] },
+    { say: 'Correlation is a number from −1 to 1. The number shows how closely two things follow a straight line.', do: 0.5, hint: 'Height and spicy food: 0. Height and weight: about 0.5. Inches and centimeters: 1. Move the slider to see other correlations.' }] },
   simpson: { dot: 'One dot is one typing test', steps: [
     { say: 'Each dot is one typing test. Faster tests are farther right.', view: 'dots', do: 0, next: 'Draw the overall trend', hint: 'Dots farther up are tests with more mistakes.' },
     { say: 'Faster tests have fewer mistakes. So should you type faster?', view: 'trend', do: 0, next: 'See who took each test' },

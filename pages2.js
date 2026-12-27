@@ -17,7 +17,7 @@ page('se', { name: 'Standard error',
   } });
 
 page('pvalue', { name: 'P-value',
-  kernel: 'Your friend flips a coin 20 times and gets 15 heads. Is something wrong with the coin? Imagine many people flipping fair coins, and count how many get a result at least as uneven as 15 heads. If very few people do, luck alone is a poor explanation. The share of people who do is the p-value. In the news, a small p-value is often called statistically significant.',
+  kernel: 'Your friend flips a coin 20 times and gets 15 heads. Is something wrong with the coin? Suppose the coin is fair; statisticians call that starting assumption the null hypothesis. Imagine many people flipping fair coins, and count how many get a result at least as uneven as 15 heads. If very few people do, luck alone is a poor explanation. The share of people who do is the p-value. In the news, a small p-value is often called statistically significant.',
   key: 'Each dot is one imaginary person who flipped a fair coin 20 times. Dots farther to the right got more heads. Pink people got a result at least as uneven as your friend’s result, with either too many heads or too few.',
   beats: [['Your friend gets 12 heads. About half of the people with fair coins get a result at least that uneven, so 12 heads is not surprising.', 12], ['Your friend gets 15 heads. Only about 4 in 100 people with fair coins get a result at least that uneven.', 15], ['Your friend gets 18 heads. Almost nobody with a fair coin gets a result at least that uneven.', 18]],
   doors: [['What if you run many tests?', 'multi'], ['How do you compare two groups?', 'compare'], ['What should you believe afterward?', 'bayesthm']],
@@ -124,7 +124,7 @@ page('empirical', { name: 'Empirical processes',
     { say: 'Ten people stand in order of height, each one step up.', do: 0, view: 'plain', next: 'Compare with the curve for all people', hint: 'The staircase shows the share of people at or below each height.' },
     { say: 'The smooth line is everyone. Ten people give a rough match.', do: 0, next: 'Measure 100 people', hint: 'The pink bar marks the largest gap between the staircase and the curve.' },
     { say: 'With 100 people, the staircase stays closer to the curve.', do: 1, next: 'Measure 1,000 people', hint: 'The steps got smaller, and so did the largest gap.' },
-    { say: 'With enough data, your picture matches the truth everywhere at once, not only at the average.', do: 2, hint: 'Move the slider and watch the largest gap. Tap “New people” to see how much the staircase changes.' }],
+    { say: 'With enough people, the staircase matches the true curve at every height at once, not only at the average.', do: 2, hint: 'Move the slider and watch the largest gap. Tap “New people” to see how much the staircase changes.' }],
   start() {
     const L = [10, 100, 1000]; let n = 1000, d, view = null; V.empirical.view = (v) => { view = v; };
     const gap = (m) => { const s = d.slice(0, m).sort((a, b) => a - b); let q = [0]; s.forEach((v, i) => { const f = PHI(v); for (const e of [i / m, (i + 1) / m]) if (Math.abs(e - f) > q[0]) q = [Math.abs(e - f), v, e, f]; }); return q; }, fresh = () => { do d = arr(1000, Z); while (gap(10)[0] < 0.17 || gap(100)[0] > 0.11 || gap(100)[0] < 0.05 || gap(1000)[0] > 0.035); }; fresh();

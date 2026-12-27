@@ -46,7 +46,7 @@ page('lln', { name: 'Law of large numbers',
   } });
 
 page('cond', { name: 'Conditional probability',
-  kernel: 'How likely is rain? The answer depends on what you already know. Out of all days, 25% have rain. Out of days with a cloudy morning, 60% have rain. When you know that the morning is cloudy, you can ignore every clear morning and count only the days that are left.',
+  kernel: 'How likely is rain? That chance, called a probability, depends on what you already know. Out of all days, 25% have rain. Out of days with a cloudy morning, 60% have rain. When you know that the morning is cloudy, you can ignore every clear morning and count only the days that are left.',
   key: 'Each dot is one day. Pink days had rain, and teal days stayed dry. The days are made up.',
   beats: [['Count every day. Rain fell on 350 of 1,400 days, or 25%.', 'All days'], ['Count only the cloudy mornings. Rain fell on 252 of those 420 days, or 60%.', 'Cloudy mornings'], ['Switch the question. Out of the 350 rainy days, 252 began with clouds, or 72%. “How often does rain follow clouds?” and “How often did clouds come before rain?” have different answers.', 'Rainy days']],
   doors: [['How does a test result change the odds?', 'bayesthm'], ['What if tomorrow depends on today?', 'markov'], ['How do two measurements go together?', 'correlation']],
@@ -134,7 +134,7 @@ page('copula', { name: 'Copulas',
     { say: 'Two stocks with no link. One tells you nothing about the other.', do: 'No link', next: 'Link the two stocks evenly', hint: 'Each dot is one day. Farther right is a better day for stock A, and farther up is a better day for stock B.' },
     { say: 'Now the stocks lean the same way, on good and bad days.', do: 'Even link', next: 'Link the crashes instead', hint: 'The pink dots in the corner are days when both stocks had one of their worst days.' },
     { say: 'The overall link is about as strong, but more crashes come together.', do: 'Crash link', next: 'See what changed', hint: 'Each stock by itself still has the same good days and bad days as before.' },
-    { say: 'Things can be linked in different ways. A copula describes only the link, even in a crash.', do: 'Crash link', hint: 'Count the pink dots in the corner for each kind of link.' }],
+    { say: 'A copula describes how two things move together, apart from how each one behaves alone.', do: 'Crash link', hint: 'Count the pink dots in the corner for each kind of link.' }],
   start() {
     let k = 'Crash link'; choose(['No link', 'Even link', 'Crash link'], k, (t) => { k = t; }); const w = Array.from(EV2), th = 2;
     return () => { const r = 0.7, a = k === 'Even link' ? NZ : Array.from(EV), b = k === 'No link' ? w : k === 'Even link' ? NZ.map((v, i) => r * v + Math.sqrt(1 - r * r) * NZ2[i]) : a.map((p, i) => ((w[i] ** (-th / (1 + th)) - 1) * p ** -th + 1) ** (-1 / th)), A0 = RANK(a), B0 = RANK(b), bad = arr(N, (i) => A0[i] < 0.05 && B0[i] < 0.05);

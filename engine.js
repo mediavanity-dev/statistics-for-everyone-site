@@ -51,7 +51,7 @@ function slider(label, min, max, step, val, f) {
   const l = document.createElement('label'), t = document.createTextNode(label(val)), r = document.createElement('input');
   Object.assign(r, { type: 'range', min, max, step, id: 's' }); r.value = val;
   r.oninput = () => { t.data = label(+r.value); f(+r.value); };
-  r.onpointerdown = () => mark(null); r.quiet = (v) => { r.value = v; t.data = label(v); };
+  r.onpointerdown = () => mark(null); r.quiet = (v) => { r.value = v; t.data = label(v); }; r.show = (text) => { t.data = text ?? label(+r.value); };
   l.append(t, r); $('ctl').append(l); return r;
 }
 const btn = (text, f, pressed) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => f(b); if (pressed != null) b.setAttribute('aria-pressed', pressed); $('ctl').append(b); return b; };
@@ -60,7 +60,9 @@ const btn = (text, f, pressed) => { const b = document.createElement('button'); 
 const commas = (t) => t.replace(/(<[^>]*>)|(?<![\d.,])\d{4,}(?!\d)/g, (m, tag, at, all) => { if (tag) return m; const y = +m; if (m.length === 4 && y >= 1800 && y < 2100 && /(?:\b(?:[Ii]n|since|by|until|from|year)|\() ?$/.test(all.slice(Math.max(0, at - 7), at))) return m; return m.replace(/\B(?=(\d{3})+$)/g, ','); });
 const tidy = (t) => commas(String(t)).replace(/\b([Aa]) (?=(?:<[^>]+>)*(?:8|11(?![\d.])|18(?![\d.])|1[18],\d))/g, '$1n ').replace(/(?<![\d.,−-])\b1 (people|tails|heads|tests|blocks|counties|trees|days)\b/g, (m, w) => `1 ${({ people: 'person', tails: 'tail', heads: 'head', tests: 'test', blocks: 'block', counties: 'county', trees: 'tree', days: 'day' })[w]}`).replace(/\bOnly 0 of\b/g, 'None of');
 /* Names the dot while a page shows real data, and gives the step’s own caption back afterward. */
-const realDot = (on, fallback) => { const e = $('dot'), t = 'One dot is one eruption'; if (on) e.textContent = t; else if (e.textContent === t) e.textContent = fallback; };
+const realDot = (on, fallback) => { const e = $('dot'), t = 'One dot is one eruption'; if (on) e.textContent = t; else if (e.textContent === t) e.textContent = fallback;
+  /* the picture's description for screen readers follows the data too */
+  const c = $('c'); if (on) { if (!c.dataset.key) c.dataset.key = c.getAttribute('aria-label') || ''; c.setAttribute('aria-label', 'Each dot is one of 272 real eruptions of the Old Faithful geyser in Yellowstone. Dots farther right had longer eruptions; dots farther up had a longer wait until the next eruption.'); } else if (c.dataset.key != null) { c.setAttribute('aria-label', c.dataset.key); delete c.dataset.key; } };
 const say = (t) => { t = tidy(t); if ($('read').textContent !== t) $('read').textContent = t; };
 const mark = (b) => { for (const e of $('beats').children) e.setAttribute('aria-pressed', e === b); };
 

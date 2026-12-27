@@ -69,7 +69,7 @@ page('spreg', { name: 'Spatial regression',
   } });
 
 page('gwr', { name: 'Geographically weighted regression',
-  kernel: 'For example, one more square foot might add $300 to a house downtown and only $100 to a house at the edge of the city. A single line for the whole city would hide that. Geographically weighted regression draws a separate line for every spot, using mostly the houses nearby. Then a map shows how the rule changes from place to place.',
+  kernel: 'The same extra square foot can be worth more in one place than another. One more square foot might add $300 to a house downtown and only $100 to a house at the edge of the city. A single line for the whole city would hide that. Geographically weighted regression draws a separate line for every spot, using mostly the houses nearby. Then a map shows how the rule changes from place to place.',
   key: 'In the chart, each dot is one sale, and the line is the best line for the whole city. In the map, each dot is one spot in the city. Pink spots are where an extra square foot adds the most to the price. Small white dots are the houses that sold. The city is 20 miles wide, and the sales are made up.',
   beats: [['One line for the whole city. The line gives one average and hides the differences.', 'One line for the city'], ['A line for every spot. An extra square foot is worth the most near downtown.', [5, 'A line for every spot']], ['Use only houses within a mile or so. The map gets patchy, because each line comes from too few houses.', [2, 'A line for every spot']]],
   doors: [['What if only the average changes?', 'spreg'], ['How do you choose what counts as nearby?', 'density'], ['How does one line work?', 'linreg']],
