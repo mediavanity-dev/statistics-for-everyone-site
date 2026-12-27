@@ -63,29 +63,34 @@ V.clt = { name: 'Central limit theorem',
 
 V.interval = { name: 'Confidence interval',
   kernel: 'You ask 40 viewers to rate a movie, and you average the 40 ratings. The average for all viewers is probably close to that number, but not exactly the same. A 95% confidence interval is a range around the average of the 40 ratings. If you asked many different groups of 40 viewers and made a range for each group, about 95 in 100 of those ranges would include the average for all viewers. You can’t know whether your own range does.',
-  key: 'Each dot is one viewer’s rating, and each row is 40 viewers. The bar shows the confidence interval for that row. The vertical line is the average for all viewers. In the pink rows, the bar misses the line. The movie and its ratings are made up.',
+  key: 'Each dot is one viewer’s rating, and each row is 40 viewers. The bar shows the confidence interval for that row. The vertical line is the average for all viewers. In the pink rows, the bar misses the line. The movie and its ratings are made up. The Old Faithful button uses real data instead: each row is 40 of the 272 recorded waits between eruptions of the geyser.',
   beats: [['Each row has 40 different viewers, so each row has a slightly different average.', 3], ['Make the bars narrow, and about half of the bars miss the average for all viewers.', 0], ['Make the bars wide, and nearly all of the bars include the average for all viewers. But a wide range tells you less.', 4]],
   doors: [['What should you believe after seeing the data?', 'bayes'], ['What if you estimate many things at once?', 'shrink'], ['Who should you ask?', 'sample']],
-  math: 'Each bar here is x̄ ± t·s/√40, with t from Student’s t distribution with 39 degrees of freedom: 2.02 for 95%, a little more than the bell’s 1.96, because s is itself estimated. The confidence belongs to the procedure: P(interval covers μ) ≈ 0.95 over repeated samples. A probability statement about the one interval you have needs a prior, which is the Bayesian route.',
+  math: 'Each bar here is x̄ ± t·s/√40, with t from Student’s t distribution with 39 degrees of freedom: 2.02 for 95%, a little more than the bell’s 1.96, because s is itself estimated. The confidence belongs to the procedure: P(interval covers μ) ≈ 0.95 over repeated samples. A probability statement about the one interval you have needs a prior, which is the Bayesian route. With Old Faithful, each row is 40 different waits drawn at random from the 272 real ones, and the line is the average of all 272, 70.9 minutes. The waits fall in two clumps, far from a bell, yet averages of 40 waits are close to bell-shaped (the central limit theorem), so the bars still work. Because the 40 come from only 272, without repeats, the bars run a little wide: in simulation, about 96 in 100 of the 95% bars cover.',
   start() {
-    const R = 35, K = 40, Q = [[50, 0.681], [80, 1.304], [90, 1.685], [95, 2.023], [99, 2.708]], S = (v) => 0.62 + v * 0.14, pts = (v) => Math.round(S(v) * 100); let x, q = 2.023, pc = 95, view = null;
+    const R = 35, K = 40, Q = [[50, 0.681], [80, 1.304], [90, 1.685], [95, 2.023], [99, 2.708]]; let x, q = 2.023, pc = 95, view = null, real = false;
+    /* Real data: Old Faithful's 272 waits, as minutes from their average, so the truth is 0 in both modes; the axis then runs from 40 to 100 minutes. */
+    const FW = FAITHFUL.map((p) => p[1]), FM = mean(FW), S = (v) => (real ? (FM - 40 + v) / 60 : 0.62 + v * 0.14), pts = (v) => Math.round(real ? FM + v : S(v) * 100), val = (v) => (real ? FM + v : S(v) * 100);
+    const draw40 = () => { const ix = arr(FW.length, (i) => i); for (let i = 0; i < K; i++) { const j = i + Math.floor(U() * (ix.length - i)); [ix[i], ix[j]] = [ix[j], ix[i]]; } return ix.slice(0, K).map((i) => FW[i] - FM); }, fresh = () => (real ? arr(R, draw40).flat() : arr(N, Z));
     const rows = () => arr(R, (j) => { const s = x.slice(j * K, j * K + K), m = mean(s), h = (q * Math.sqrt(s.reduce((a, v) => a + (v - m) ** 2, 0) / (K - 1))) / Math.sqrt(K); return { m, a: m - h, b: m + h, bad: Math.abs(m) > h }; });
     /* The guided steps need two groups with clearly different averages that both include the real one, and at least one bar that misses. */
     for (let t = 0; t < 3000; t++) { x = arr(N, Z); const r = rows(), miss = r.filter((o) => o.bad).length; if (!r[0].bad && !r[1].bad && r[0].m > 0.1 && r[1].m < -0.1 && miss > 0 && miss < 4) break; }
-    slider((k) => `Confidence: ${Q[k][0]}%`, 0, 4, 1, 3, (k) => { q = Q[k][1]; pc = Q[k][0]; blind = false; cur.draw(); }); btn('Ask new viewers', () => { x = arr(N, Z); blind = false; cur.draw(); });
+    slider((k) => `Confidence: ${Q[k][0]}%`, 0, 4, 1, 3, (k) => { q = Q[k][1]; pc = Q[k][0]; blind = false; cur.draw(); }); const nb = btn('Ask new viewers', () => { x = fresh(); blind = false; cur.draw(); });
+    const made = x, fb = btn('Old Faithful (real)', (b) => { real = !real; b.setAttribute('aria-pressed', real); nb.textContent = real ? 'Time new eruptions' : 'Ask new viewers'; x = real ? fresh() : made; blind = false; cur.draw(); }, false);
     /* What is on screen: 'ask' (40 ratings), 'avg' (their average), 'bar' (the range), 'two' (another group), or everything. */
     V.interval.view = (v) => { view = v; };
     return () => {
       const iv = rows(), miss = iv.filter((o) => o.bad).length, few = shown / K < 3, at = (j) => (shown === K ? 0.5 : few ? 0.72 - 0.42 * j : (j + 0.5) / R);
       iv.forEach((o, j) => { for (let k = 0; k < K; k++) put(j * K + k, clamp(S(x[j * K + k])), at(j), o.bad && !blind && !few ? ROSE : mix(TEAL, VIOLET, 0.25)); });
-      V.interval.test = { miss, R, avg: pts(iv[0].m), lo: pts(iv[0].a), hi: pts(iv[0].b), first: x.slice(0, K).map((v) => S(v) * 100), pc };
+      realDot(real, few ? STEPS.interval.steps[0].dot : STEPS.interval.dot, 'One dot is one wait between eruptions', 'Each row is 40 real waits between eruptions of the Old Faithful geyser in Yellowstone, picked at random from the 272 on record. Dots farther right are longer waits. The bar on each row is its confidence interval; the vertical line is the average of all 272 waits.');
+      V.interval.test = { miss, R, real, avg: pts(iv[0].m), lo: pts(iv[0].a), hi: pts(iv[0].b), first: x.slice(0, K).map(val), pc };
       over = () => {
-        line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); note('0', px(0), H - 8, 0.7); note('100', px(1), H - 8, 0.7);
-        if (!few && !blind) { line([[px(S(0)), 26], [px(S(0)), H - 26]], '#f6eef3', 1.5, 0.75); note('average for all viewers', px(S(0)), 18, 0.9); }
+        line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); note(real ? '40 min' : '0', px(0), H - 8, 0.7); note(real ? '100 min' : '100', px(1), H - 8, 0.7);
+        if (!few && !blind) { line([[px(S(0)), 26], [px(S(0)), H - 26]], '#f6eef3', 1.5, 0.75); note(real ? 'average of all 272 waits' : 'average for all viewers', px(S(0)), 18, 0.9); }
         if (view === 'ask') return;
         iv.slice(0, shown / K).forEach((o, j) => { const y = py(at(j)); if (few) { line([[px(S(o.m)), y - 16], [px(S(o.m)), y + 16]], '#fff', 2.5, 1); note(`average ${pts(o.m)}`, px(S(o.m)), y - 26); if (view === 'avg') return; line([[px(S(o.a)), y + 24], [px(S(o.b)), y + 24]], '#fff', 7, 1); note(`${pts(o.a)} to ${pts(o.b)}`, px(S(o.m)), y + 48); return; } line([[px(S(o.a)), y], [px(S(o.b)), y]], o.bad && !blind ? '#ff9db1' : '#f6eef3', 3, 0.95); });
       };
-      say(blind ? '' : `${R - miss} of ${R} bars include the average for all viewers.`);
+      say(blind ? '' : real ? `Old Faithful, real waits: ${R - miss} of ${R} bars include ${FM.toFixed(1)} minutes, the average of all 272. The waits come in two clumps, yet the bars still work.` : `${R - miss} of ${R} bars include the average for all viewers.`);
     };
   } };
 

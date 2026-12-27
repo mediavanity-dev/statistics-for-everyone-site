@@ -7,6 +7,7 @@ const SOURCES = {
   forecast: [['Britton, E., Fisher, P. & Whitley, J. (1998). The Inflation Report projections: understanding the fan chart. Bank of England Quarterly Bulletin.', 'https://www.bankofengland.co.uk/quarterly-bulletin/1998/q1/the-inflation-report-projections-understanding-the-fan-chart']],
   correlation: FAITHFUL_SRC,
   linreg: FAITHFUL_SRC,
+  interval: FAITHFUL_SRC,
   shrink: [['Efron, B. & Morris, C. (1977). Stein’s paradox in statistics. Scientific American.', srcDoi('10.1038/scientificamerican0577-119')]],
   pca: [['Pearson, K. (1901). On lines and planes of closest fit to systems of points in space. Philosophical Magazine.', srcDoi('10.1080/14786440109462720')], ['Eckart, C. & Young, G. (1936). The approximation of one matrix by another of lower rank. Psychometrika.', srcDoi('10.1007/BF02288367')]],
   mcmc: [['Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H. & Teller, E. (1953). Equation of state calculations by fast computing machines. Journal of Chemical Physics.', srcDoi('10.1063/1.1699114')], ['Hastings, W. K. (1970). Monte Carlo sampling methods using Markov chains and their applications. Biometrika.', srcDoi('10.1093/biomet/57.1.97')]],
