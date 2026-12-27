@@ -26,7 +26,7 @@ const minus = (t) => String(t).replace(/^-(?=0(?:\.0+)?$)/, '').replace('-', '�
 
 page('lln', { name: 'Law of large numbers',
   kernel: 'Roll a die a few times, and the average of your rolls could be almost anything from 1 to 6. Keep rolling, and the average settles near 3.5. A streak of low rolls is not paid back with high rolls later. The streak simply matters less and less as more rolls are added.',
-  key: 'Each line is one person’s running average, read from left to right. Up means a higher average. The straight line is 3.5, the average of the numbers 1 through 6.',
+  key: 'Each line is one person’s running average, read from left to right. Up means a higher average. The straight line is 3.5, the average of the numbers 1 through 6. The rolls are simulated.',
   beats: [['After 10 rolls, some people have a high average and other people have a low average.', 0], ['After 100 rolls, every average is much closer to 3.5.', 1], ['After 1,000 rolls, all 28 averages are nearly the same.', 2]],
   doors: [['How far off is an average, usually?', 'se'], ['Is a raffle ticket worth the price?', 'ev'], ['How rare is a very lucky average?', 'ld']],
   math: 'For independent, identically distributed draws with finite mean μ, the sample mean converges to μ. The weak law gives P(|X̄ₙ − μ| > ε) → 0, and the strong law gives convergence with probability 1. When the variance σ² is finite too, the typical gap shrinks as σ/√n; with a finite mean but infinite variance the average still settles, only more slowly. The total can drift farther from nμ even while the average gets closer to μ. Without a finite mean, as with Cauchy draws, the average never settles.',
@@ -72,7 +72,7 @@ page('poisson', { name: 'Poisson process',
   key: 'Each dot is one customer. Each row is one day, from opening on the left to closing on the right. Pink rows are busy days, and teal rows are quiet days. The café is made up.',
   beats: [['Random arrivals. An average day has 40 customers, but few days have exactly 40.', 'Random'], ['Customers on a schedule. Every gap is the same, and so is every day.', 'On a schedule'], ['Every moment of the day is equally likely for every customer, so the bunches come from chance alone.', 'Random']],
   doors: [['Do random places bunch up too?', 'points'], ['How long until something fails?', 'survival'], ['What if you count successes out of 10 tries?', 'binom']],
-  math: 'In a Poisson process with rate λ, the count in a stretch of length t is Poisson with P(N = k) = e^(−λt)(λt)ᵏ/k!, counts in separate stretches are independent, and gaps between arrivals are exponential with mean 1/λ. The variance of the count equals its mean, so counts around 40 typically vary by about √40 ≈ 6.',
+  math: 'In a Poisson process with rate λ, the count in a stretch of length t is Poisson with P(N = k) = e^(−λt)(λt)ᵏ/k!, counts in separate stretches are independent, and gaps between arrivals are exponential with mean 1/λ. The variance of the count equals its mean, so counts around 40 typically vary by about √40 ≈ 6. The picture spreads exactly 1,400 customers over 35 days, so its daily counts are multinomial rather than Poisson; with 35 days that makes the spread about 1.5% too small.',
   dot: 'One dot is one customer', steps: [
     { say: 'Customers walk into a café at random moments all day.', do: 'Random', view: 'one', show: 40, next: 'Show 35 days', hint: 'This row is one day, from opening on the left to closing on the right.' },
     { say: 'Each row is one day. Random days aren’t equally busy.', do: 'Random', next: 'Put customers on a schedule', hint: 'An average day has 40 customers. Pink rows had more, and teal rows had fewer.' },
@@ -121,7 +121,7 @@ page('evt', { name: 'Extreme value theory',
   start() {
     const L = [1, 10, 100, 1000]; let n = 100; slider((k) => (k ? `Each dot is the wettest of ${many(L[k])} rainy days` : 'Each dot is one rainy day'), 0, 3, 1, 2, (k) => { n = L[k]; cur.draw(); }); const M = 0.45, S = (v) => 0.02 + v / 6.4;
     return () => { const v = arr(N, (i) => -M * Math.log(1 - EV[i] ** (1 / n))), h = stack(v.map(S), (i) => ramp(v[i] / 4.5)), f = (x) => { const t = Math.max(0, (x - 0.02) * 6.4) / M; return x < 0.02 ? 0 : (6.4 / M) * n * Math.exp(-t) * (1 - Math.exp(-t)) ** (n - 1); };
-      over = () => { base(); for (const i of [0, 50, 100, 150]) note(i ? `${i} mm` : '0', px(S(i / 25.4)), H - 8, 0.75); if (!guiding) curve(f, h); }; const s = [...v].sort((a, b) => a - b); V.evt.test = { n, mid: s[700], inch: v.filter((x) => x < 1).length / N }; say(`Half of the dots are above ${Math.round(s[700] * 25.4)} mm. The largest dot is ${Math.round(s[N - 1] * 25.4)} mm.`); }; // the rain is drawn in inches and told in mm, as in the walkthrough
+      over = () => { base(); edges(h); for (const i of [0, 50, 100, 150]) note(i ? `${i} mm` : '0', px(S(i / 25.4)), H - 8, 0.75); if (!guiding) curve(f, h); }; const s = [...v].sort((a, b) => a - b); V.evt.test = { n, mid: s[700], inch: v.filter((x) => x < 1).length / N }; say(`Half of the dots are above ${Math.round(s[700] * 25.4)} mm. The largest dot is ${Math.round(s[N - 1] * 25.4)} mm.`); }; // the rain is drawn in inches and told in mm, as in the walkthrough
   } });
 
 page('copula', { name: 'Copulas',
@@ -144,10 +144,10 @@ page('copula', { name: 'Copulas',
 
 page('ld', { name: 'Large deviations',
   kernel: 'Getting at least 70% heads is not unusual in 10 flips. In 100 flips, almost nobody does. Every time you add 10 more flips, the chance drops by more than half, so the chance gets close to zero very quickly. Large deviations is the study of how fast rare averages become nearly impossible.',
-  key: 'Each dot is one person who flipped a fair coin. Dots farther to the right had a larger share of heads. Pink people got at least 70% heads.',
+  key: 'Each dot is one person who flipped a fair coin. Dots farther to the right had a larger share of heads. Pink people got at least 70% heads. The flips are simulated.',
   beats: [['With 10 flips, about 17 in 100 people get at least 70% heads.', 0], ['With 20 flips, about 6 in 100 people get at least 70% heads.', 1], ['With 40 flips, fewer than 1 in 100 people get at least 70% heads.', 2]],
   doors: [['Why do averages settle down?', 'lln'], ['What if extremes aren’t rare?', 'heavy'], ['When is a result too lucky to believe?', 'pvalue']],
-  math: 'Cramér’s theorem: P(X̄ₙ ≥ a) behaves like e^(−n·I(a)), where the rate function I is the Legendre transform of the log moment generating function. For a fair coin, I(a) = ln 2 + a ln a + (1 − a) ln(1 − a), so I(0.7) ≈ 0.082. The chance falls exponentially in n. Sanov’s theorem extends the idea from averages to whole distributions.',
+  math: 'Cramér’s theorem: P(X̄ₙ ≥ a) ≤ e^(−n·I(a)) for every n (the Chernoff bound), and (1/n) log P(X̄ₙ ≥ a) → −I(a), where the rate function I is the Legendre transform of the log moment generating function. The exponential gives the rate, not the chance itself: at 100 flips the bound is about 27 in 100,000, while the exact chance is 3.9, because a slowly shrinking factor, roughly 1/√n, is left out. For a fair coin, I(a) = ln 2 + a ln a + (1 − a) ln(1 − a), so I(0.7) ≈ 0.082. The chance falls exponentially in n. Sanov’s theorem extends the idea from averages to whole distributions.',
   dot: 'One dot is one person’s share of heads', steps: [
     { say: 'Everyone flips 10 coins. Pink people got at least 70% heads.', do: 0, next: 'Flip 20 times instead', hint: 'About 17 in 100 people did, so 70% heads in 10 flips isn’t very surprising.' },
     { say: 'With 20 flips, only about 6 in 100 people reach 70% heads.', do: 1, next: 'Flip 40 times instead', hint: 'Staying that lucky for 20 flips is harder than staying that lucky for 10.' },

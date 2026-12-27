@@ -41,8 +41,10 @@ function stack(v, color) {
   v.forEach((x, i) => { if (x >= 0 && x <= 1) k[i] = count[bin[i]]++; });
   const step = Math.min(6, (H - 60) / Math.max(...count));
   v.forEach((x, i) => { const out = x < 0 || x > 1; TX[i] = out ? (x < 0 ? -40 : W + 40) : px((bin[i] + 0.5) / B); TY[i] = H - 26 - (out ? 0 : (k[i] + 0.5) * step); TC.set(color(i), i * 3); });
-  return (d) => (N / B) * d * step;
+  const h = (d) => (N / B) * d * step; h.out = [v.filter((x) => x < 0).length, v.filter((x) => x > 1).length]; return h;
 }
+// Counts dots a pile could not fit, at the edge they left by (pages whose data can spill past the axis).
+const edges = (h) => { if (!h?.out) return; const [lo, hi] = h.out; if (lo) note(`◀ ${lo.toLocaleString()} off the scale`, px(0), 52, 0.85); if (hi) note(`${hi.toLocaleString()} off the scale ▶`, px(1), 52, 0.85); };
 const curve = (f, h) => line(arr(161, (i) => [px(i / 160), H - 26 - h(f(i / 160))]), '#f6eef3', 1.5, 0.9);
 const bell = (m, s) => (x) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
 
