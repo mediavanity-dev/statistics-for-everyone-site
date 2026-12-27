@@ -9,7 +9,7 @@ V.distribution = { name: 'Distribution',
   kernel: 'One measurement tells you little. Take many, and the measurements pile up into a shape. The shape shows which values are common, which are rare, and how much the values differ.',
   key: 'Each dot is one measurement. Dots farther to the right are larger values. A taller pile means more measurements landed in that spot. In your own pile, only the pink dots are real. The other dots are simulated, based on studies of how people judge time.',
   beats: [['Many small things affect a person’s height. Those small things mostly balance out, so most heights are near the middle.', 'Normal'], ['Some values can’t go below zero but can go very high, like the time you spend waiting in line. The shape stretches to one side.', 'Skewed'], ['Most days, stock prices barely change. Once in a while, prices jump or crash. Some dots in this picture are too far out to fit on the screen.', 'Heavy-tailed']],
-  doors: [['What if you average the values?', 'clt'], ['What if you measure two things?', 'correlation'], ['What is a typical value?', 'center']],
+  doors: [['What if you average the values?', 'clt'], ['What if you measure two things?', 'correlation'], ['What is a typical value?', 'center'], ['Which chart suits which data?', 'datatypes']],
   math: 'After your five tries, the extra tries are drawn from a bell curve around your average: we assume your tries would form a bell shape, as they do for most people. A density f gives the probability of a range: P(a < X < b) = ∫ f(x) dx from a to b. The normal has f(x) ∝ exp(−(x−μ)²/2σ²). The heavy-tailed example is Student’s t with 3 degrees of freedom: its variance exists, but its kurtosis is infinite, a common rough model for daily stock returns.',
   start() {
     let s = me ? 'Yours' : 'Normal';
@@ -33,11 +33,11 @@ V.clt = { name: 'Central limit theorem',
     const prep = () => { let s = 0; const t = shape.reduce((a, b) => a + b, 0); cdf = shape.map((v) => (s += v / t)); };
     const inv = (q) => { let i = 0; while (i < B - 1 && cdf[i] < q) i++; const lo = i ? cdf[i - 1] : 0; return (i + clamp((q - lo) / (cdf[i] - lo || 1))) / B; }; prep();
     /* Choosing a movie starts again at one rating per dot, so its ratings are seen before they are averaged. */
-    const choose = (k) => { set = k; shape = SETS[k][1]; prep(); b.forEach((e, i) => e.setAttribute('aria-pressed', i === k)); };
-    const b = SETS.map(([t], k) => btn(t, () => { choose(k); n = 1; r.quiet(0); mark(null); cur.draw(); }, k === 0));
+    const pickMovie = (k) => { set = k; shape = SETS[k][1]; prep(); b.forEach((e, i) => e.setAttribute('aria-pressed', i === k)); };
+    const b = SETS.map(([t], k) => btn(t, () => { pickMovie(k); n = 1; r.quiet(0); mark(null); cur.draw(); }, k === 0));
     const r = slider((k) => `Ratings in each average: ${L[k]}`, 0, 5, 1, 0, (k) => { n = L[k]; cur.draw(); });
     /* Shows what one dot of the next picture is: two people's dots leave the pile and become one dot at their average. */
-    V.clt.pair = (m) => { choose(0); pair = m; began = performance.now(); };
+    V.clt.pair = (m) => { pickMovie(0); pair = m; began = performance.now(); };
     const text = note;
     const scale = () => { line([[px(0), H - 25], [px(1), H - 25]], '#f6eef3', 1, 0.35); text('0', px(0), H - 8, 0.7); text('100', px(1), H - 8, 0.7); if (set && n > 1) return; const G = { 1: [['hated it', 0.1], ['loved it', 0.9]], 2: [['both hated it', 0.1], ['one of each', 0.5], ['both loved it', 0.9]], 5: ['none', '1', '2', '3', '4', 'all 5'].map((t, i) => [t, 0.1 + 0.16 * i]) }[n]; if (G && !pair) for (const [t, x] of G) text(t, px(x), 18, 0.85); };
     const near = (t) => { let b = 0; for (let i = 1; i < N; i++) if (Math.abs(inv(d[i * M]) - t) < Math.abs(inv(d[b * M]) - t)) b = i; return b; };
@@ -114,7 +114,7 @@ V.correlation = { name: 'Correlation',
   kernel: 'Taller people tend to weigh more, so height gives you a hint about weight. Correlation measures how strong that hint is. At 1 or −1, one thing tells you the other exactly. At 0, the best straight line is flat: there is no straight-line link, though a curved one can remain.',
   key: 'Each dot is one person with two measurements. Dots farther to the right have more of the first measurement, and dots farther up have more of the second. If you know a person’s first measurement, the line shows the best guess for the second. The people are made up. The Old Faithful button shows real data instead: 272 eruptions of the geyser in Yellowstone.',
   beats: [['Correlation of 0. Height tells you nothing about how much someone likes spicy food.', 0], ['Correlation of 0.5. Taller people tend to weigh more, but there are many exceptions.', 0.5], ['Correlation of 1. A height in inches tells you the height in centimeters exactly.', 1], ['A U shape. The correlation is near 0, yet the two are closely linked.', 'U-shaped']],
-  doors: [['Could combining groups change the answer?', 'simpson'], ['What if there are many measurements?', 'pca'], ['Does one thing cause the other?', 'experiment']],
+  doors: [['Could combining groups change the answer?', 'simpson'], ['What if there are many measurements?', 'pca'], ['Does one thing cause the other?', 'experiment'], ['What does a rough measurement do to it?', 'measure']],
   math: 'r = cov(X, Y)/(σₓσᵧ), always between −1 and 1. Correlation sees only the straight-line part of a relationship: points spread evenly around a circle have r = 0. In standard units the best line has slope r, which is why predictions fall back toward the average. The share of variance explained is r².',
   start() {
     let r = 0.7, bent = false, real = false; const sl = slider((k) => `Correlation: ${k.toFixed(2).replace('-', '−')}`, -1, 1, 0.01, r, (k) => { r = k; bent = real = false; ub.setAttribute('aria-pressed', false); fb.setAttribute('aria-pressed', false); cur.draw(); }); const S = (v) => 0.5 + v / 7;
@@ -144,7 +144,7 @@ V.pca = { name: 'Principal components',
   kernel: 'Tall people usually have long arms and long legs, so height, arm length, and leg length mostly say the same thing: how big someone is. Principal components finds the directions where people differ most. Keep only those directions, and you can describe people with fewer numbers.',
   key: 'Each dot is one person, placed by three measurements: height, arm length, and leg length. The line runs from small people to big people, which is the direction where people differ most. The people are made up.',
   beats: [['Three measurements form a cloud of dots. The cloud is longest from small people to big people.', 3], ['Flatten the thinnest direction. The picture barely changes.', 2], ['Keep only the longest direction. One number, overall size, still captures most of the differences between people.', 1]],
-  doors: [['What about just two measurements?', 'correlation'], ['Could combining groups mislead you?', 'simpson'], ['How do you explore a complicated shape?', 'mcmc']],
+  doors: [['What about just two measurements?', 'correlation'], ['Could combining groups mislead you?', 'simpson'], ['How do you explore a complicated shape?', 'mcmc'], ['Do the dots fall into groups?', 'cluster'], ['What does a big table of random numbers look like?', 'rmt']],
   math: 'Principal components are the eigenvectors of the covariance matrix Σ, ordered by eigenvalue. The first k give the best rank-k approximation of the centered data in squared error (Eckart–Young). The share of variation kept is the sum of the first k eigenvalues over the sum of all of them. The method works the same way with ten thousand measurements as with three.',
   start() {
     let d = 3, a = 0.4; const lam = [1, 0.46, 0.17], p = arr(N, (i) => [z[i] * lam[0], z2[i] * lam[1], z3[i] * lam[2]]), v = lam.map((l) => l * l), tot = v[0] + v[1] + v[2], keep = () => [clamp(d - 1), clamp(d - 2)];
@@ -163,10 +163,10 @@ V.bayes = { name: 'Bayesian updating',
   doors: [['What if the math is too hard to solve?', 'mcmc'], ['What if you have no starting belief?', 'mle'], ['How do you make better predictions?', 'shrink']],
   math: 'Posterior ∝ likelihood × prior. A flat prior is Beta(1, 1); after h heads and t tails the belief is exactly Beta(1 + h, 1 + t), and its spread shrinks roughly as 1/√n. With enough data, reasonable priors that start apart end up in nearly the same place.',
   start() {
-    let h = 0, t = 0, p = 0.2 + 0.6 * Math.random(); const flip = (k) => { for (let i = 0; i < k; i++) Math.random() < p ? h++ : t++; cur.draw(); };
-    btn('Flip once', () => flip(1)); btn('Flip 20', () => flip(20)); btn('New coin', () => { h = t = 0; p = 0.2 + 0.6 * Math.random(); cur.draw(); });
+    let h = 0, t = 0, p = 0.2 + 0.6 * U(); const flip = (k) => { for (let i = 0; i < k; i++) U() < p ? h++ : t++; cur.draw(); };
+    btn('Flip once', () => flip(1)); btn('Flip 20', () => flip(20)); btn('New coin', () => { h = t = 0; p = 0.2 + 0.6 * U(); cur.draw(); });
     /* The guided steps ask for a total number of flips, so going back and forth never leaves the words and the count apart. */
-    V.bayes.view = (v) => { if (v == null) return; const n = +v; if (h + t > n || n === 0) { h = t = 0; if (n === 0) p = 0.2 + 0.6 * Math.random(); } while (h + t < n) Math.random() < p ? h++ : t++; };
+    V.bayes.view = (v) => { if (v == null) return; const n = +v; if (h + t > n || n === 0) { h = t = 0; if (n === 0) p = 0.2 + 0.6 * U(); } while (h + t < n) U() < p ? h++ : t++; };
     return () => {
       const M = 2000, log = (x) => (h ? h * Math.log(x) : 0) + (t ? t * Math.log(1 - x) : 0), w = arr(M, (i) => log((i + 0.5) / M)), mx = Math.max(...w); let s = 0; const cd = w.map((v) => (s += Math.exp(v - mx))), tot = s;
       const qt = (q) => { let a = 0, b = M - 1; while (a < b) { const m = (a + b) >> 1; if (cd[m] < q * tot) a = m + 1; else b = m; } const lo = a ? cd[a - 1] : 0; return (a + (q * tot - lo) / (cd[a] - lo)) / M; };

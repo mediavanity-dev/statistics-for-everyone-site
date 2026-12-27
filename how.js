@@ -173,4 +173,5 @@ $('howBox').addEventListener('click', (e) => { if (e.target === $('howBox')) ret
 /* Escape closes; Tab and Shift+Tab stay inside the open dialog. */
 addEventListener('keydown', (e) => { if (e.key === 'Escape') howShut(); if (e.key !== 'Tab' || $('howBox').hidden) return; const f = [...$('howBox').querySelectorAll('button')], a = f[0], z = f[f.length - 1], at = document.activeElement;
   if (!$('howBox').contains(at)) { e.preventDefault(); a.focus(); } else if (e.shiftKey && at === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && at === z) { e.preventDefault(); a.focus(); } });
-$('how').hidden = !cur?.how; // the first page opened before this file loaded
+/* The first page opened before the worked-math files loaded; check again once every script has run (how2.js to how8.js add dialogs after this file). */
+$('how').hidden = !cur?.how; addEventListener('DOMContentLoaded', () => { $('how').hidden = !cur?.how; });

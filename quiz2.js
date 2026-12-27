@@ -142,7 +142,7 @@ Object.assign(QUIZ, {
     ['Why does the range get wider further ahead?', 'Each day adds its own surprises, and they pile up.'],
     ['Does a 90% range promise the lake will stay inside it?', 'No. About 9 in 10 futures stay inside if the model is right; one in ten won’t, and a model can miss new kinds of surprises.']],
   change: [
-    ['The running total turns at bag 794. Did the machine certainly change there?', 'Not certainly. Luck alone makes a small turn. The turn is evidence when it is bigger than luck usually makes.'],
+    ['The running total turns sharply at one bag. Did the machine certainly change there?', 'Not certainly. Luck alone makes a small turn. The turn is evidence when it is bigger than luck usually makes.'],
     ['Why use a running total instead of looking at single bags?', 'A small shift hides among bags that always differ. The running total adds up the small shift until it shows.']],
   ou: [
     ['Without a pull back, what happens to a random temperature over a long time?', 'It can drift far away, like a random walk.'],
@@ -208,7 +208,7 @@ Object.assign(QUIZ, {
     ['Where is a kriging guess least sure?', 'Far from every gauge. A new gauge helps most there.'],
     ['Does kriging always guess between the nearby readings?', 'Mostly, because its weights add up to 1. They can include small negative weights, though, so the guess can step slightly outside.']],
   ess: [
-    ['100 thermometers close together: are they worth 100 separate readings?', 'No. Nearby ones repeat each other, so they are worth fewer, here about 17.'],
+    ['100 thermometers close together: are they worth 100 separate readings?', 'No. Nearby ones repeat each other, so they are worth far fewer separate readings, about 11 on the page.'],
     ['What happens to the standard error if you ignore this?', 'It comes out too small, so you seem surer than you are.']],
   st: [
     ['Every week has the same number of cases. Can there still be an outbreak?', 'Yes. Cases close together in both place and time are the sign, even when weekly totals stay flat.'],
@@ -257,9 +257,9 @@ Object.assign(QUIZ, {
     ['A city opens bike lanes and cycling rises by 30 a day. Did the lanes add 30?', 'Not necessarily. Cycling may have grown everywhere. Subtract the growth in a similar place without new lanes.'],
     ['What must be true for difference in differences to work?', 'Without the change, both places would have moved alike. Check that they moved together in the time before.']],
   poisreg: [
-    ['A straight line fit to crash counts predicts −1.4 crashes on quiet corners. What went wrong?', 'Counts can’t go below zero, and they grow by multiplying. A Poisson model fits the logarithm of the average, so its curve stays above zero.'],
+    ['A straight line fit to crash counts predicts fewer than zero crashes on quiet corners. What went wrong?', 'Counts can’t go below zero, and they grow by multiplying. A Poisson model fits the logarithm of the average, so its curve stays above zero.'],
     ['A Poisson model gives a rate ratio of 1.21 per 1,000 cars. What does that mean?', 'Each extra 1,000 cars a day multiplies the average number of crashes by 1.21, an increase of 21%.']],
   lasso: [
-    ['How do ridge and lasso differ?', 'Both shrink weights toward zero. Ridge never reaches zero; lasso sets the weakest weights to exactly zero, so the model keeps fewer measurements.'],
+    ['How do ridge and lasso differ?', 'Both pull weights toward zero. Ridge never reaches zero; lasso sets the weakest weights to exactly zero, so the model keeps fewer measurements.'],
     ['How is the strength of the penalty chosen?', 'By testing each strength on data the model hasn’t seen, usually with cross-validation, and keeping the one with the smallest miss.']],
 });

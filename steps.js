@@ -6,7 +6,7 @@
 // The last step states the idea and opens the controls, the links and the fuller text.
 const STEPS = {
   distribution: { dot: 'One dot is one measurement', steps: [
-    { say: 'Tap Start. Three seconds later, tap Stop.', play: true }, // measure.js runs this one
+    { say: 'Tap Start. Three seconds later, tap Stop.', play: true, hint: 'Welcome to Statistics for Everyone. Every idea here is a picture made of dots, and this first one is made from your own timing.' }, // measure.js runs this one
     { get say() { return me ? `Most of your tries landed near ${me.mean.toFixed(1)} seconds. A distribution shows how often each value happens.` : 'A distribution shows how often each value happens: where values cluster, and how far they spread.'; }, get hint() { return me ? 'Explore these common distributions and compare them to yours.' : 'Explore these common distributions.'; } }] },
   clt: { dot: 'One dot is the average of five ratings', steps: [
     { say: 'Imagine a movie that most people either hate or love.', dot: 'One dot is one person’s rating', do: 0, next: 'Average two people’s ratings', hint: 'Each dot is one person’s rating, from 0 to 100.' },

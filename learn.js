@@ -3,14 +3,14 @@
 /* Levels: 1 beginner, 2 intermediate (everything not listed), 3 advanced. */
 const LEVEL = (() => {
   const L = {};
-  for (const k of 'distribution center sd pct ev lln cond odds binom datatypes sample missing se interval compare pvalue effect peek correlation linreg resid simpson rtm experiment risk sens bayesthm walk season forecast classes maup ecol small'.split(' ')) L[k] = 1;
+  for (const k of 'distribution center sd pct ev lln cond odds binom datatypes sample missing clt se interval compare pvalue effect peek correlation linreg resid simpson rtm experiment risk sens bayesthm walk season forecast classes maup ecol small'.split(' ')) L[k] = 1;
   for (const k of 'copula ld evt empirical mle shrink fdr spline pca rmt lasso conj hier mcmc hmc vi gp dp ou hmm kalman mart sde dmap scan vario aniso krige ess ripley spreg gwr cox st'.split(' ')) L[k] = 3;
   return L;
 })();
 const levelOf = (id) => LEVEL[id] || 2, LEVEL_NAME = ['', 'Beginner', 'Intermediate', 'Advanced'];
 
 /* A first path through the map, for someone new to statistics. */
-const START = ['distribution', 'center', 'sd', 'sample', 'se', 'interval', 'pvalue', 'effect', 'correlation', 'linreg', 'experiment', 'bayesthm'];
+const START = ['distribution', 'center', 'sd', 'sample', 'clt', 'se', 'interval', 'pvalue', 'effect', 'correlation', 'linreg', 'experiment', 'bayesthm'];
 
 /* The picture key's sentence that says where the data come from. */
 const dataNote = (key) => (key.match(/[^.]*\b(made up|simulated|real|your own|invented)\b[^.]*\./gi) || []).pop()?.trim() || '';
@@ -110,7 +110,7 @@ const WORKS = {
   sens: 'you know how common the condition is among the people tested. The same test means different things in different groups.',
   cv: 'the test data are kept apart from fitting and look like the data the model will meet.',
   meta: 'the studies that were never published are found, or their absence is checked for.',
-  measure: 'you know how much error the measurements carry. Measurement error makes real links look weaker than they are.',
+  measure: 'you know how much error the measurements carry. Random error in the predictor makes links look weaker; error in something you adjust for can mislead either way.',
   cluster: 'you check that the groups are real: k-means always returns as many groups as you ask for, and favors round groups of similar size.',
   rank: 'the question is whether one group tends to come out ahead. A rank test ignores how far apart the values are, only their order.',
   did: 'the two places would have changed alike without the change you study. Check that they moved together before.',
