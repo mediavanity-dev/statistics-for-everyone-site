@@ -59,12 +59,12 @@ page('boot', { name: 'Bootstrap',
   math: 'Efron (1979). Draw B samples of size n with replacement from the data, compute the statistic on each, and use the spread of the results as an estimate of its sampling variability. The method replaces the unknown distribution F with the empirical distribution F̂ₙ. It works for many statistics but fails for some, such as the maximum, and it can’t fix a biased sample. The simple middle-95% range tends to be a little too narrow for small or skewed samples; refinements such as BCa intervals correct for this.',
   dot: 'One dot is the average of 40 picks', steps: [
     { say: 'You asked 40 people about their commute. How sure is the average?', dot: 'One dot is one person’s commute', view: 'data', show: 40, next: 'Pick 40 again from the same list', get hint() { return `The average is ${V.boot.test?.avg} minutes. Another survey would help, but you have only this one.`; } },
-    { say: 'Some people got picked twice or more. Others were left out.', dot: 'One dot is one pick', view: 'again', show: 40, next: 'Do this 1,400 times', get hint() { return `Repeats are allowed, so the average changed from ${V.boot.test?.avg} to ${V.boot.test?.re} minutes.`; } },
+    { say: 'Some people got picked twice or more. Others were left out.', dot: 'One dot is one pick', view: 'again', show: 40, next: 'Do this 1,400 times', get hint() { const t = V.boot.test; return t?.avg === t?.re ? `Repeats are allowed. This time the average rounds to the same ${t?.avg} minutes, but the people in it differ.` : `Repeats are allowed, so the average changed from ${t?.avg} to ${t?.re} minutes.`; } },
     { say: 'Now each dot is the average of 40 picks.', view: 'pile', do: 'Average', next: 'Mark the middle 95%', hint: 'All 1,400 averages came from the same 40 people.' },
     { say: 'Picking again from your own data shows how much your answer could have changed. This trick is the bootstrap.', do: 'Average', get hint() { return `The middle 95% of the averages runs from ${V.boot.test?.lo} to ${V.boot.test?.hi} minutes. Try the middle value, too.`; } }],
   start() {
     let k = 'Average', view = null, d, ix; V.boot.view = (v) => { view = v; };
-    const survey = () => { do d = arr(40, () => Math.min(85, 10 + 14 * Math.exp(0.7 * Z()))); while (mean(d) < 25 || mean(d) > 32); do ix = arr(N * 40, () => Math.floor(40 * U())); while (Math.round(mean(arr(40, (j) => d[ix[j]]))) === Math.round(mean(d))); }; survey();
+    const survey = () => { d = arr(40, () => Math.min(85, 10 + 14 * Math.exp(0.7 * Z()))); ix = arr(N * 40, () => Math.floor(40 * U())); }; survey();
     choose(['Average', 'Middle value'], k, (t) => { k = t; }); btn('New survey', () => { survey(); cur.draw(); });
     const S = (m) => m / 90, T = (m) => (m - 12) / 32;
     return () => {
@@ -74,7 +74,7 @@ page('boot', { name: 'Bootstrap',
         for (let i = 0; i < N; i++) { const j = i % 40; TX[i] = px(S(a[j])); TY[i] = H - 34 - row[j] * 12; TC.set(view === 'data' ? TEAL : ROSE, i * 3); }
         over = () => { base(); for (const m of [0, 30, 60, 90]) note(m === 90 ? '90 min' : String(m), px(S(m)), H - 8, 0.75); upright(S(mean(a)), `average ${Math.round(mean(a))}`, 40); }; return;
       }
-      stack(v.map(T), (i) => ramp(0.5 + (v[i] - own1) / 14)); over = () => { base(); for (const m of [12, 20, 28, 36, 44]) note(m === 44 ? '44 min' : String(m), px(T(m)), H - 8, 0.75); if (view !== 'pile') { line([[px(T(lo)), 34], [px(T(hi)), 34]], '#fff', 5, 1); note(`${Math.round(lo)} to ${Math.round(hi)} minutes`, px(T((lo + hi) / 2)), 22); } }; say(`${k} of your own list: ${own1.toFixed(0)} minutes. Middle 95% of the dots: ${Math.round(lo)} to ${Math.round(hi)} minutes.`);
+      const h = stack(v.map(T), (i) => ramp(0.5 + (v[i] - own1) / 14)); over = () => { base(); edges(h); for (const m of [12, 20, 28, 36, 44]) note(m === 44 ? '44 min' : String(m), px(T(m)), H - 8, 0.75); if (view !== 'pile') { line([[px(T(lo)), 34], [px(T(hi)), 34]], '#fff', 5, 1); note(`${Math.round(lo)} to ${Math.round(hi)} minutes`, px(T((lo + hi) / 2)), 22); } }; say(`${k} of your own list: ${own1.toFixed(0)} minutes. Middle 95% of the dots: ${Math.round(lo)} to ${Math.round(hi)} minutes.`);
     };
   } });
 
@@ -88,7 +88,7 @@ page('multi', { name: 'Multiple comparisons',
     { say: 'None of these vitamins work. Each scientist tests one.', do: [1, 'Usual evidence'], next: 'Test 20 vitamins each', hint: 'Each row is one scientist. A pink dot is a false alarm: a useless vitamin that looked useful by luck.' },
     { say: 'After 20 tests each, most scientists have a false alarm.', do: [20, 'Usual evidence'], next: 'Ask for stronger evidence', hint: 'Rows with a pink line have at least one false alarm. Each single test had only a 5% chance.' },
     { say: 'With stronger evidence required, false alarms nearly disappear.', do: [20, 'Stronger evidence'], next: 'See the lesson', hint: 'Now each test has only a 0.25% chance of a false alarm, which is 5% divided by 20.' },
-    { say: 'Test enough things, and luck will hand you a discovery. Always ask how many things were tested.', do: [20, 'Usual evidence'], hint: 'Move the slider to give each scientist more tests.' }],
+    { say: 'Test enough things, and luck will hand you a discovery. Always ask how many things were tested.', do: [20, 'Usual evidence'], hint: 'Move the slider to give each scientist more tests. The first tests were picked to match the usual counts; tap “New tests” for unpicked ones.' }],
   start() {
     const R = 28, K = 50; let m = 20, strict = false, p; const run = () => { p = arr(N, U); }, bad = (k, c) => arr(R, (j) => arr(k, (i) => p[j * K + i] < c).some(Boolean)).filter(Boolean).length; do run(); while (bad(20, 0.05) < 17 || bad(20, 0.05) > 19 || bad(1, 0.05) < 1 || bad(1, 0.05) > 2 || bad(20, 0.0025) > 2);
     slider((v) => `Tests per scientist: ${v}`, 1, K, 1, m, (v) => { m = v; cur.draw(); }); choose(['Usual evidence', 'Stronger evidence'], 'Usual evidence', (t) => { strict = t !== 'Usual evidence'; }); btn('New tests', () => { run(); cur.draw(); });
@@ -117,17 +117,19 @@ page('fdr', { name: 'False discovery rate',
 page('empirical', { name: 'Empirical processes',
   kernel: 'Line people up by height and draw a staircase that goes up one step at each person. The staircase shows the share of people at or below every height. A few people make a rough staircase. With enough people, the staircase follows the true curve everywhere at once, not just at the average. Empirical processes is the study of how the gaps between the staircase and the curve behave.',
   key: 'The dots draw a staircase. Farther to the right is taller. Farther up is a larger share of people at or below that height. The smooth line is the true curve for all people. The pink bar marks the largest gap. The people are made up.',
-  beats: [['Ten people. The staircase is rough, and the largest gap is wide.', 0], ['A hundred people. The staircase stays much closer to the curve.', 1], ['A thousand people. The staircase and the curve are hard to tell apart.', 2]],
+  beats: [['Ten people. The staircase is rough, and the largest gap is usually wide.', 0], ['A hundred people. The staircase stays much closer to the curve.', 1], ['A thousand people. The staircase and the curve are hard to tell apart.', 2]],
   doors: [['Why does more data help?', 'lln'], ['What can your own data tell you?', 'boot'], ['What shapes can measurements make?', 'distribution']],
   math: 'The empirical distribution function is Fₙ(x) = (1/n)·#{Xᵢ ≤ x}. Glivenko–Cantelli: supₓ|Fₙ(x) − F(x)| → 0 with probability 1. The Dvoretzky–Kiefer–Wolfowitz inequality bounds the chance of a gap larger than ε by 2e^(−2nε²). Donsker: √n(Fₙ − F) converges to a Brownian bridge run on F’s clock. The Kolmogorov–Smirnov test uses the largest gap.',
   dot: 'The dots draw a staircase', steps: [
     { say: 'Ten people stand in order of height, each one step up.', do: 0, view: 'plain', next: 'Compare with the curve for all people', hint: 'The staircase shows the share of people at or below each height.' },
     { say: 'The smooth line is everyone. Ten people give a rough match.', do: 0, next: 'Measure 100 people', hint: 'The pink bar marks the largest gap between the staircase and the curve.' },
-    { say: 'With 100 people, the staircase stays closer to the curve.', do: 1, next: 'Measure 1,000 people', hint: 'The steps got smaller, and so did the largest gap.' },
-    { say: 'With enough people, the staircase matches the true curve at every height at once, not only at the average.', do: 2, hint: 'Move the slider and watch the largest gap. Tap “New people” to see how much the staircase changes.' }],
+    { say: 'With 100 people, the staircase stays closer to the curve.', do: 1, next: 'Measure 1,000 people', hint: 'The steps got smaller, and the largest gap usually shrinks too.' },
+    { say: 'With enough people, the staircase matches the true curve at every height at once, not only at the average.', do: 2, hint: 'The first people were picked to show the idea clearly. Tap “New people” for unpicked ones, and watch how much the staircase changes.' }],
   start() {
     const L = [10, 100, 1000]; let n = 1000, d, view = null; V.empirical.view = (v) => { view = v; };
-    const gap = (m) => { const s = d.slice(0, m).sort((a, b) => a - b); let q = [0]; s.forEach((v, i) => { const f = PHI(v); for (const e of [i / m, (i + 1) / m]) if (Math.abs(e - f) > q[0]) q = [Math.abs(e - f), v, e, f]; }); return q; }, fresh = () => { do d = arr(1000, Z); while (gap(10)[0] < 0.17 || gap(100)[0] > 0.11 || gap(100)[0] < 0.05 || gap(1000)[0] > 0.035); }; fresh();
+    const gap = (m) => { const s = d.slice(0, m).sort((a, b) => a - b); let q = [0]; s.forEach((v, i) => { const f = PHI(v); for (const e of [i / m, (i + 1) / m]) if (Math.abs(e - f) > q[0]) q = [Math.abs(e - f), v, e, f]; }); return q; }, fresh = () => { d = arr(1000, Z); };
+    /* Only the first people are picked, so that each step shows its point clearly (the last hint says so); “New people” draws freely. */
+    do fresh(); while (gap(10)[0] < 0.17 || gap(100)[0] > 0.11 || gap(100)[0] < 0.05 || gap(1000)[0] > 0.035);
     slider((k) => `People measured: ${many(L[k])}`, 0, 2, 1, 2, (k) => { n = L[k]; cur.draw(); }); btn('New people', () => { fresh(); cur.draw(); }); const S = (v) => 0.5 + v / 6.4;
     return () => { const s = d.slice(0, n).sort((a, b) => a - b), pts = [[0, 0]]; s.forEach((v, i) => { const x = clamp(S(v)); pts.push([x, i / n], [x, (i + 1) / n]); }); pts.push([1, 1]); const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * W, (pts[i][1] - pts[i - 1][1]) * H)); let j = 1; const T = len[len.length - 1];
       for (let i = 0; i < N; i++) { const t = ((i + 0.5) / N) * T; while (len[j] < t) j++; const f = (t - len[j - 1]) / (len[j] - len[j - 1] || 1); put(i, lerp(pts[j - 1][0], pts[j][0], f), 0.94 * lerp(pts[j - 1][1], pts[j][1], f), ramp(i / N)); }

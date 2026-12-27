@@ -5,7 +5,7 @@ const QUIZ = {
     ['If a set of numbers has the same mean and median, must its pile be symmetric?', 'No. Symmetric piles have equal mean and median, but an uneven pile can also have them equal. Look at the picture, not only two numbers.']],
   sd: [
     ['Two classes both average 75 on a test. One class has a standard deviation of 3, the other 15. What does that tell you?', 'Scores in the first class sit close to 75; in the second they range widely. The same average can hide very different classes.'],
-    ['Can a standard deviation be negative?', 'No. It is the square root of an average of squared distances, so it is 0 when every value is the same, and positive otherwise.']],
+    ['Can a standard deviation be negative?', 'No. A standard deviation is the square root of an average of squared distances, so it is 0 when every value is the same, and positive otherwise.']],
   se: [
     ['Does asking more people shrink the standard deviation of their answers?', 'No. More people shrink the standard error, how much the average wobbles. The standard deviation, how much people differ, stays about the same.'],
     ['To cut the standard error in half, how many people do you need?', 'Four times as many. The standard error shrinks with the square root of the number of people.']],
@@ -13,14 +13,14 @@ const QUIZ = {
     ['A 95% confidence interval runs from 60 to 70. Is there a 95% chance that the true average is between 60 and 70?', 'Not quite. The 95% describes the method: about 95 in 100 intervals built this way include the truth. This one either does or doesn’t. A chance for this one interval needs the Bayesian approach.'],
     ['Do about 95% of single ratings fall inside the interval?', 'No. The interval is about the average, not single people. Single ratings spread much wider; the standard deviation describes them.']],
   pvalue: [
-    ['A study reports p = 0.03. Is there a 3% chance that luck alone caused the result?', 'No. It means: if luck alone were at work, a result at least this extreme would happen about 3% of the time. It assumes no real difference; it doesn’t give the chance that there is none.'],
+    ['A study reports p = 0.03. Is there a 3% chance that luck alone caused the result?', 'No. The p-value means: if luck alone were at work, a result at least this extreme would happen about 3% of the time. The p-value assumes no real difference; it doesn’t give the chance that there is none.'],
     ['Does p = 0.20 show that there is no difference?', 'No. The data fit no difference, but they may also fit a real difference that the study was too small to detect. The Statistical power page shows why.']],
   power: [
     ['A small study finds no clear difference. Does that show the treatment doesn’t work?', 'No. Small studies often miss real differences, because their power is low. Look at the range of the estimate, not only at whether it passed the cutoff.'],
     ['A small study does find a clear difference. Why might the size of the difference still be too big?', 'Among small studies, mostly the lucky ones pass the cutoff, so the ones that pass tend to overstate the gain.']],
   correlation: [
     ['Ice cream sales and drownings rise and fall together. Does ice cream cause drowning?', 'No. Hot weather raises both. A correlation shows that two things move together, not why.'],
-    ['Does a correlation of 0 mean that two things are unrelated?', 'No. It means there is no straight-line link. A U-shaped link can be strong with a correlation near 0. Try the U-shaped button.']],
+    ['Does a correlation of 0 mean that two things are unrelated?', 'No. A correlation of 0 means there is no straight-line link. A U-shaped link can be strong with a correlation near 0. Try the U-shaped button.']],
   linreg: [
     ['A line predicts weight from height. Can you use it for someone much taller than anyone in the data?', 'Only with care. The line was fitted inside the data. Beyond it, the real pattern may bend away from the line.'],
     ['The line’s slope is 2 pounds per inch. Will growing one inch add 2 pounds to a person?', 'Not necessarily. The slope compares different people on average. It doesn’t say what happens inside one person, and single people sit above and below the line.']],

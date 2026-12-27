@@ -72,7 +72,7 @@ function size() {
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!r.width) return;
   W = r.width; H = r.height; pad = Math.max(18, W * 0.05); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); cur?.draw?.();
 }
-let clock = 0;
+let clock = 0, hollow = false; try { hollow = localStorage.getItem('rings') === '1'; } catch {} // rings: pink dots drawn hollow, a second cue beside color
 const dotSize = () => clamp(Math.min(W, H) / 210, 1.5, 2.7);
 function tick() {
   clock += 0.016; zoom += ((zoomT ?? (shown === 1 ? 5 : shown < 25 ? 2.6 : cur?.id === 'interval' && shown <= 80 ? 2 : 1)) - zoom) * (still ? 1 : 0.08);
@@ -85,7 +85,7 @@ function tick() {
     const big = zoom, sway = still || own[i] ? 0 : 0.7, x = X[i] + sway * Math.sin(clock + i * 2.4), y = Y[i] + sway * Math.cos(clock * 0.8 + i * 1.7); // a handful of dots is drawn larger, so it can be seen
     g.fillStyle = `rgb(${C[i * 3] | 0},${C[i * 3 + 1] | 0},${C[i * 3 + 2] | 0})`;
     g.globalAlpha = 0.07 * A[i]; g.beginPath(); g.arc(x, y, R * big * 2.6, 0, 6.3); g.fill();
-    g.globalAlpha = 0.5 * A[i]; g.beginPath(); g.arc(x, y, R * big, 0, 6.3); g.fill();
+    g.globalAlpha = 0.5 * A[i]; g.beginPath(); if (hollow && C[i * 3] - C[i * 3 + 1] > 90) { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(1, R * big * 0.55); g.arc(x, y, R * big * 1.05, 0, 6.3); g.stroke(); } else { g.arc(x, y, R * big, 0, 6.3); g.fill(); }
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   for (let i = 0; i < Math.min(mine, shown); i++) { const y = Math.min(Y[i], H - 26 - R * 1.9); g.fillStyle = '#17101f'; g.beginPath(); g.arc(X[i], y, R * 2.7, 0, 6.3); g.fill(); g.fillStyle = '#f8648f'; g.beginPath(); g.arc(X[i], y, R * 1.9, 0, 6.3); g.fill(); }
