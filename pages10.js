@@ -81,7 +81,7 @@ page('effect', { name: 'Effect size and practical importance',
   key: 'Each dot is one person, placed by hours of sleep. Teal people, on top, took no pill. Pink people, below, took the pill. The white lines mark each group’s average. The people are made up.',
   beats: [['A 20-minute gain with 100 people per group: clear, and big enough to notice.', ['20 extra minutes', 1]], ['A 3-minute gain with 10,000 per group: certain, but too small to matter.', ['3 extra minutes', 3]], ['A 45-minute gain with 10 per group: big, but the study is too small to be sure.', ['45 extra minutes', 0]]],
   doors: [['What does a p-value say?', 'pvalue'], ['How big a study do you need?', 'power'], ['What does a range around a guess promise?', 'interval']],
-  math: 'Cohen’s d = (μ₁ − μ₀)/σ gives a difference in standard deviations: here 3/60 = 0.05, 20/60 ≈ 0.33 and 45/60 = 0.75. For two groups of n, z = d·√(n/2), so for a fixed d the p-value can be pushed as low as you like by raising n. Cohen’s U₃ = Φ(d) is the share of the untreated group below the treated group’s average, the “sleeps longer than” share in the readout. The American Statistical Association’s statement on p-values (Wasserstein and Lazar, 2016) says that a p-value does not measure the size of an effect or the importance of a result; report an estimate with its confidence interval instead.',
+  math: 'Cohen’s d = (μ₁ − μ₀)/σ gives a difference in standard deviations: here 3/60 = 0.05, 20/60 ≈ 0.33 and 45/60 = 0.75. For two groups of n, z = d·√(n/2), so for a fixed d the p-value can be pushed as low as you like by raising n. The p-values here treat the spread of 60 minutes as known and use the normal curve. With the spread estimated from small groups, use Student’s t: for 10 people per group and a 45-minute gain, t = 1.68 with 18 degrees of freedom gives p ≈ 0.11 rather than 0.09. Cohen’s U₃ = Φ(d) is the share of the untreated group below the treated group’s average, the “sleeps longer than” share in the readout. The American Statistical Association’s statement on p-values (Wasserstein and Lazar, 2016) says that a p-value does not measure the size of an effect or the importance of a result; report an estimate with its confidence interval instead.',
   dot: 'One dot is one person', steps: [
     { say: 'Each dot is one person. Pink people took a sleeping pill.', do: ['20 extra minutes', 1], next: 'Test the difference', hint: 'On average the pill adds 20 minutes of sleep. People still differ from each other by an hour or more.' },
     { get say() { return `With 100 people per group, the difference is clear: p = ${V.effect.test?.p}.`; }, do: ['20 extra minutes', 1], next: 'Make the pill weaker, and the study bigger', hint: 'Twenty minutes is a gain a person might notice, and luck is unlikely to explain the difference.' },
@@ -166,7 +166,7 @@ page('cv', { name: 'Training, testing and cross-validation',
   math: 'In K-fold cross-validation the data are split into K folds; for each k the model is fit without fold k and its loss on fold k is recorded, and the K losses are averaged. Here K = 5, the model is a least-squares polynomial of the chosen degree, and the loss is the mean absolute miss. The training squared error never rises as the degree rises, because each model contains the one before; the training average miss shown here can tick up slightly, since least squares minimizes squared misses, not absolute ones. Test error usually falls and then rises, the bias–variance tradeoff. Stone (1974) set out cross-validatory choice; Hastie, Tibshirani and Friedman (2009) give the standard treatment. A model chosen this way should still be checked on a separate test set that played no part in the choice.',
   dot: 'One dot is one day', steps: [
     { say: 'Each dot is one day: warmer to the right, more sales up.', view: 'plain', do: ['Train and test', 1], next: 'Fit a line, holding some days back', hint: 'There are 40 days. The days are made up, from a smooth curve plus luck.' },
-    { say: 'Fit a line to 30 days. Hold back 10 days for testing.', do: ['Train and test', 1], next: 'Make the curve bendier', get hint() { const t = V.cv.test; return `Average miss: ${t?.tr} cones on the training days, ${t?.te} on the test days.`; } },
+    { say: 'Fit a line to 32 days. Hold back 8 days for testing.', do: ['Train and test', 1], next: 'Make the curve bendier', get hint() { const t = V.cv.test; return `Average miss: ${t?.tr} cones on the training days, ${t?.te} on the test days.`; } },
     { say: 'A bendy curve fits training days better. Test days usually suffer.', do: ['Train and test', 9], next: 'Let every day take a turn', get hint() { const t = V.cv.test; return `Average miss: ${t?.tr} cones on the training days, ${t?.te} on the test days. The curve learned the luck in the training days.`; } },
     { say: 'Cross-validation: every day takes a turn as a test day.', do: ['Five-fold check', 9], next: 'Put the idea into words', get hint() { return `Across the five turns, the smallest average test miss comes at bendiness ${V.cv.test?.best}.`; } },
     { say: 'Judge a model on data it hasn’t seen. Cross-validation reuses every day for that test.', do: ['Five-fold check', 3], hint: 'Move the slider to change how bendy the curve is. In the small chart, the cream line is the training miss and the pink line is the test miss.' }],
@@ -233,12 +233,14 @@ page('measure', { name: 'Measurement error and reliability',
   start() {
     const RS = [1, 0.8, 0.5, 0.25], t = arr(N, (i) => NZ[i]), sc = arr(N, (i) => 0.6 * NZ[i] + 0.8 * NZ2[i]), e = arr(N, Z); let R = 1, rep = false;
     slider((v) => (v ? `Reported hours: reliability ${RS[v]}` : 'Reported hours: exact (reliability 1)'), 0, 3, 1, 0, (v) => { R = RS[v]; cur.draw(); }); choose(['Real hours', 'Reported hours'], 'Real hours', (q) => { rep = q !== 'Real hours'; });
-    const S = (v) => 0.5 + v / 8;
+    const S = (v) => 0.5 + v / 8, SX = (v) => 0.5 + v / 11;
     return () => {
       const xr = t.map((v, i) => v + Math.sqrt((1 - R) / R) * e[i]), x = rep ? xr : t, r = corr(x, sc), b = slope(x, sc), mx = mean(x), my = mean(sc);
       V.measure.test = { R, r: r.toFixed(2), r0: corr(t, sc).toFixed(2), rv: r, b };
-      zoomT = 1.1; for (let i = 0; i < N; i++) put(i, S(x[i]), S(sc[i]), ramp(0.5 + t[i] / 4.4));
-      over = () => { ends('fewer hours', 'more hours', 'higher score', 'lower score'); bold([[px(S(-4)), py(S(my + b * (-4 - mx)))], [px(S(4)), py(S(my + b * (4 - mx)))]], '#fff', 2); };
+      /* Hours run from −5.5 to 5.5 spreads; the rare report beyond sits at the edge and is counted there. */
+      const out = [x.filter((v) => SX(v) < 0).length, x.filter((v) => SX(v) > 1).length]; V.measure.test.out = out;
+      zoomT = 1.1; for (let i = 0; i < N; i++) put(i, clamp(SX(x[i]), 0, 1), S(sc[i]), ramp(0.5 + t[i] / 4.4));
+      over = () => { ends('fewer hours', 'more hours', 'higher score', 'lower score'); bold([[px(0), py(S(my + b * (-5.5 - mx)))], [px(1), py(S(my + b * (5.5 - mx)))]], '#fff', 2); edges({ out }); };
       say(`${rep ? `Reported hours, reliability ${R}` : 'Real hours'}: correlation ${r.toFixed(2)}.`);
     };
   } });

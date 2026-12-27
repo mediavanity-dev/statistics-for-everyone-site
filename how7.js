@@ -46,7 +46,7 @@ V.effect.how = {
       ${hTry(s, 'd', [3, 20, 45], (v) => `${v} minutes`, 'Change the gain.')}${hTry(s, 'n', [10, 100, 10000], (v) => `${many(v)} per group`, 'Change the study size.')}
       ${card(1, 'c1', 'The gain', `<p>On average, people on the pill sleep ${s.d} minutes longer.</p>`)}
       ${card(2, 'c2', 'The size of the gain', `<p>Compare the gain with how much people usually differ:</p><p class="calc">${s.d} ÷ 60 = ${paint('c2', f2(dd))}</p><p>A typical person on the pill sleeps longer than about ${u3}% of people without it. Near 50% means the groups almost match.</p>`)}
-      ${card(3, 'c3', 'The p-value', `<p>The difference between two averages wobbles by about 60 × √(2 ÷ people per group):</p><p class="calc">60 × √(2 ÷ ${many(s.n)}) = ${f2(se)}<br>${s.d} ÷ ${f2(se)} = ${paint('c3', f2(z))}</p><p>A score of ${f2(z)} gives p ${p < 0.001 ? 'below 0.001' : `= ${fmtP(p)}`}. ${z > 1.96 ? 'The difference is unlikely to be luck.' : 'Luck could easily explain the difference.'}</p>`)}
+      ${card(3, 'c3', 'The p-value', `<p>The difference between two averages wobbles by about 60 × √(2 ÷ people per group):</p><p class="calc">60 × √(2 ÷ ${many(s.n)}) = ${f2(se)}<br>${s.d} ÷ ${f2(se)} = ${paint('c3', f2(z))}</p><p>A score of ${f2(z)} gives p ${p < 0.001 ? 'below 0.001' : `= ${fmtP(p)}`}. ${z > 1.96 ? 'The difference is unlikely to be luck.' : 'Luck could easily explain the difference.'}</p>${s.n === 10 ? '<p>The normal curve assumes the spread of 60 minutes is known. With only 10 people per group and the spread measured from them, Student’s t gives a somewhat larger p-value.</p>' : ''}`)}
       ${card(4, 'c4', 'Two questions, two answers', `<p>The p-value shrinks as the study grows, whatever the size. The size doesn’t depend on the study at all. ${s.d === 3 ? 'Three minutes is too small to notice, however small the p-value.' : s.d === 45 ? 'Forty-five minutes would matter, even when a small study can’t pin the gain down.' : 'Twenty minutes is a gain a person might notice.'}</p>`)}`;
   },
 };
@@ -90,7 +90,7 @@ V.cv.how = {
   title: (s) => `How cross-validation tests a model (turn ${s.k} of 5)`,
   start: () => ({ k: 1 }),
   render(s) {
-    const y = [42, 55, 38, 61, 47, 52, 35, 58, 44, 50], fold = (i) => Math.floor(i / 2) + 1, I = arr(10, (i) => i), tr = I.filter((i) => fold(i) !== s.k), te = I.filter((i) => fold(i) === s.k), m = r1(hSum(tr.map((i) => y[i])) / 8);
+    const y = [46, 37, 62, 49, 41, 35, 60, 54, 45, 34], fold = (i) => Math.floor(i / 2) + 1, I = arr(10, (i) => i), tr = I.filter((i) => fold(i) !== s.k), te = I.filter((i) => fold(i) === s.k), m = r1(hSum(tr.map((i) => y[i])) / 8);
     const miss = (i, mm) => r1(Math.abs(y[i] - mm)), turn = arr(5, (k) => { const t = I.filter((i) => fold(i) !== k + 1), mm = r1(hSum(t.map((i) => y[i])) / 8); return I.filter((i) => fold(i) === k + 1).map((i) => miss(i, mm)); }).flat(), cvm = r2(hSum(turn) / 10), all = r1(hSum(y) / 10), trm = r2(hSum(I.map((i) => miss(i, all))) / 10);
     const sub = (i, mm) => (y[i] >= mm ? `${y[i]} − ${f1(mm)}` : `${f1(mm)} − ${y[i]}`);
     return `<p>Ten days of ice cream sales. The simplest model guesses the average of the days it learned from. Days 1 and 2 form the first group of test days, days 3 and 4 the second, and so on. Each color is one step. Tap a number to jump to its step.</p>
@@ -100,7 +100,7 @@ V.cv.how = {
       ${card(2, 'c2', 'Learn from the other eight', `<p class="calc">(${tr.map((i) => y[i]).join(' + ')}) ÷ 8 = ${paint('c2', f1(m))}</p>`)}
       ${card(3, 'c3', 'Test on the hidden days', `<p class="calc">${te.map((i) => `${sub(i, m)} = ${f1(miss(i, m))}`).join('<br>')}</p>`)}
       ${card(4, 'c4', 'Every day takes a turn', `<p>Doing the same in all five turns gives ten misses on unseen days:</p><p class="calc">(${turn.map(f1).join(' + ')}) ÷ 10 = ${paint('c4', f2(cvm))}</p>`)}
-      ${card(5, 'c1', 'Against the training miss', `<p>Guessing the average of all ten days, and testing on the same ten days, misses by ${f2(trm)} cones on average. The honest test on unseen days gives ${f2(cvm)}: a model always looks better on the days it learned from.</p>`)}`;
+      ${card(5, 'c1', 'Against the training miss', `<p>Guessing the average of all ten days, and testing on the same ten days, misses by ${f2(trm)} cones on average. The honest test on unseen days gives ${f2(cvm)}: a model usually looks better on the days it learned from, because it has partly learned their luck.</p>`)}`;
   },
 };
 
