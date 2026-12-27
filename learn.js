@@ -4,7 +4,7 @@
 const LEVEL = (() => {
   const L = {};
   for (const k of 'distribution center sd pct ev lln cond odds binom datatypes sample missing se interval compare pvalue effect peek correlation linreg resid simpson rtm experiment risk sens bayesthm walk season forecast classes maup ecol small'.split(' ')) L[k] = 1;
-  for (const k of 'copula ld evt empirical mle shrink fdr spline pca rmt conj hier mcmc hmc vi gp dp ou hmm kalman mart sde dmap scan vario aniso krige ess ripley spreg gwr cox st'.split(' ')) L[k] = 3;
+  for (const k of 'copula ld evt empirical mle shrink fdr spline pca rmt lasso conj hier mcmc hmc vi gp dp ou hmm kalman mart sde dmap scan vario aniso krige ess ripley spreg gwr cox st'.split(' ')) L[k] = 3;
   return L;
 })();
 const levelOf = (id) => LEVEL[id] || 2, LEVEL_NAME = ['', 'Beginner', 'Intermediate', 'Advanced'];
@@ -111,4 +111,9 @@ const WORKS = {
   cv: 'the test data are kept apart from fitting and look like the data the model will meet.',
   meta: 'the studies that were never published are found, or their absence is checked for.',
   measure: 'you know how much error the measurements carry. Measurement error makes real links look weaker than they are.',
+  cluster: 'you check that the groups are real: k-means always returns as many groups as you ask for, and favors round groups of similar size.',
+  rank: 'the question is whether one group tends to come out ahead. A rank test ignores how far apart the values are, only their order.',
+  did: 'the two places would have changed alike without the change you study. Check that they moved together before.',
+  poisreg: 'the outcome is a count and its spread grows about as fast as its average. If counts vary more than that, use a negative binomial model.',
+  lasso: 'the penalty is chosen by testing on data the model hasn’t seen, and the measurements are on comparable scales.',
 };

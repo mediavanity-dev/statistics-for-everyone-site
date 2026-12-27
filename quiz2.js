@@ -246,3 +246,20 @@ Object.assign(QUIZ, {
     ['Hours of study are self-reported with random errors. What happens to the link with scores?', 'It looks weaker than it is: the correlation and the slope both shrink.'],
     ['Do random errors in the scores, instead of the hours, flatten the line?', 'No. They widen the scatter but leave the slope unbiased on average. The correlation still shrinks.']],
 });
+Object.assign(QUIZ, {
+  cluster: [
+    ['k-means splits your customers into five groups. Does that prove there are five types?', 'No. k-means returns as many groups as you ask for, even from data with no groups. Look for a sharp bend in the distances, and check that the groups come back in new data.'],
+    ['One measurement is in dollars and another in visits. Does the choice of units matter to k-means?', 'Yes. k-means measures plain distance, so the measurement with the bigger numbers dominates. Put the measurements on comparable scales first.']],
+  rank: [
+    ['One value in a group is enormous. Why might a test of averages miss a real difference?', 'The enormous value drags its group’s average and widens the spread, so the averages look alike. A rank test only sees that the value is last.'],
+    ['Does a rank test compare the two medians?', 'Not exactly. A rank test asks whether values from one group tend to come out ahead of the other’s. Only when the two shapes match does that become a statement about medians.']],
+  did: [
+    ['A city opens bike lanes and cycling rises by 30 a day. Did the lanes add 30?', 'Not necessarily. Cycling may have grown everywhere. Subtract the growth in a similar place without new lanes.'],
+    ['What must be true for difference in differences to work?', 'Without the change, both places would have moved alike. Check that they moved together in the time before.']],
+  poisreg: [
+    ['A straight line fit to crash counts predicts −1.4 crashes on quiet corners. What went wrong?', 'Counts can’t go below zero, and they grow by multiplying. A Poisson model fits the logarithm of the average, so its curve stays above zero.'],
+    ['A Poisson model gives a rate ratio of 1.21 per 1,000 cars. What does that mean?', 'Each extra 1,000 cars a day multiplies the average number of crashes by 1.21, an increase of 21%.']],
+  lasso: [
+    ['How do ridge and lasso differ?', 'Both shrink weights toward zero. Ridge never reaches zero; lasso sets the weakest weights to exactly zero, so the model keeps fewer measurements.'],
+    ['How is the strength of the penalty chosen?', 'By testing each strength on data the model hasn’t seen, usually with cross-validation, and keeping the one with the smallest miss.']],
+});
